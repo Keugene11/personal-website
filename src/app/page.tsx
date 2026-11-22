@@ -187,7 +187,7 @@ export default function Home() {
         </h2>
         <div className="space-y-14 stagger">
           {projects.map((project, i) => (
-            <div key={project.name}>
+            <div key={project.name} id={project.name.toLowerCase()} className="scroll-mt-8">
               <div className="flex items-baseline justify-between mb-1 gap-3">
                 <a
                   href={project.url}
