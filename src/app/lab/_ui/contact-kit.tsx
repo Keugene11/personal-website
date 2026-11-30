@@ -323,16 +323,6 @@ function Elapsed({ since }: { since: number }) {
   return <span className="tabular-nums">{h ? `${h}h ` : ""}{h || m ? `${String(m).padStart(h ? 2 : 1, "0")}m ` : ""}{String(sec).padStart(2, "0")}s</span>;
 }
 
-function OnlineBadge({ v }: { v: Vibe | null }) {
-  const state = !v ? "…" : v.kind === "off" ? "offline" : v.kind === "away" ? "away" : "online";
-  const c = state === "online" ? "#3fb950" : state === "away" ? "#d29922" : "var(--g-mut)";
-  return (
-    <span className="inline-flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-[0.12em] px-2.5 py-1 rounded-full" style={{ color: c, background: `color-mix(in srgb, ${state === "offline" ? "#888" : c} 14%, transparent)` }}>
-      <span className={`w-2 h-2 rounded-full ${state === "online" ? "animate-pulse" : ""}`} style={{ background: c, boxShadow: state === "online" ? `0 0 8px ${c}` : "none" }} />{state}
-    </span>
-  );
-}
-
 export function CleanCard({ live }: { live: Live | null }) {
   const v = useVibe(live), dm = useDM();
   const img = useActivityImage(v);
@@ -345,9 +335,14 @@ export function CleanCard({ live }: { live: Live | null }) {
             <Avatar v={v} size={46} />
             <div className="min-w-0 flex-1">
               <p className="text-[16.5px] font-semibold leading-tight">Keugene Lee</p>
-              {off && <p className="text-[12.5px] text-(--g-mut)">{v.sub}</p>}
+              {v && (
+                <p className="mt-0.5 flex items-center gap-1.5 text-[12.5px]">
+                  <span className={`w-2 h-2 rounded-full ${v.on ? "animate-pulse" : ""}`} style={{ background: v.on ? "#3fb950" : v.kind === "away" ? "#d29922" : "var(--g-dim)", boxShadow: v.on ? "0 0 8px #3fb950" : "none" }} />
+                  <span className="font-semibold" style={{ color: v.on ? "#3fb950" : v.kind === "away" ? "#d29922" : "var(--g-mut)" }}>{v.on ? "online" : v.kind === "away" ? "away" : "offline"}</span>
+                  {off && <span className="text-(--g-mut)">· {v.sub}</span>}
+                </p>
+              )}
             </div>
-            <OnlineBadge v={v} />
           </div>
           {v?.on && (
             <div className="mt-4 flex items-center gap-3.5 rounded-xl p-3 bg-(--g-bg)/70 border border-(--g-line)">
