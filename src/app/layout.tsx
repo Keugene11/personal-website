@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans } from "next/font/google";
+import { DM_Sans, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
 // Self-hosted rather than fetched from Google at runtime: next/font inlines the
@@ -8,6 +8,9 @@ import "./globals.css";
 // heavier system face that swaps a moment later. DM Sans is a variable font, so
 // the whole 400-800 range the site uses comes from one file.
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans" });
+
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-serif-display" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono-jb" });
 
 export const metadata: Metadata = {
   title: "Keugene Lee",
@@ -20,7 +23,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`h-full antialiased ${dmSans.variable}`}>
+    <html lang="en" className={`h-full antialiased ${dmSans.variable} ${serif.variable} ${mono.variable}`}>
       <head>
         {/* The first embed on the page is a whole app behind an iframe. Getting
             DNS and TLS to its origin out of the way while the page itself is

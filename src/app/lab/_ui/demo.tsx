@@ -1,0 +1,180 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { RotateCw, ExternalLink } from "lucide-react";
+import DeckApp from "@/components/DeckApp";
+
+// Always the real deployment: .env.local points NEXT_PUBLIC_UNDERSTUDY_BASE at a
+// long-dead local server (localhost:3101), which made every Understudy demo blank.
+const UBASE = "https://understudy.live";
+
+export type DemoView = { label: string; url?: string; deck?: true; video?: string; poster?: string; note?: string };
+/** Every project's real, live views. Deck is a desktop app, so it gets its in-page replica. */
+export const DEMOS: Record<string, DemoView[]> = {
+  Understudy: [
+    { label: "Applications", url: `${UBASE}/api/demo/enter?next=/applications` },
+    // One application opened: every question the employer asked and what Understudy answered.
+    { label: "Answers", url: `${UBASE}/api/demo/enter?next=/applications/4bfa42d0-4a8a-4c99-898f-52d3e4ab29f2` },
+    { label: "Reach out", url: `${UBASE}/api/demo/enter?next=/posts` },
+    { label: "Landing", url: `${UBASE}/home?guest=1` },
+  ],
+  Tarrow: [{ label: "Chat", url: "https://tarrow.vercel.app" }],
+  Deck: [{ label: "Deck", deck: true }],
+  Otto: [
+    { label: "Try Otto", url: "https://cluely-delta.vercel.app/demo" },
+    { label: "Landing", url: "https://cluely-delta.vercel.app" },
+  ],
+  SoundSense: [{ label: "Discover", url: "https://soundsense.vercel.app" }],
+  // The dashboard sits behind sign-in and refuses framing, so it plays its recorded walkthrough (demo data).
+  Watcher: [{ label: "Dashboard", video: "/watcher-demo.mp4", poster: "/watcher-poster.jpg" }],
+  Daily: [{ label: "Plan a day", url: "https://getdaily.live" }],
+};
+
+/** Projects shown as two screens side by side instead of tabs: the public site and the signed-in app. */
+export const SPLIT: Record<string, DemoView[]> = {
+  Understudy: [
+    { label: "Landing", url: `${UBASE}/home?guest=1`, note: "public site" },
+    { label: "App", url: `${UBASE}/api/demo/enter?next=/applications`, note: "demo account · read-only" },
+  ],
+};
+
+/**
+ * understudy.live's frame-ancestors only names keugenelee.com, its vercel
+ * aliases and localhost:3000. Anywhere else Chrome paints a broken-page icon,
+ * so we show a real card instead of a dead frame.
+ */
+const UNDERSTUDY_PARENTS = /^(https:\/\/(www\.)?keugenelee\.com|https:\/\/personalwebsite-(rho-ten|keugenes-projects|git-master-keugenes-projects)\.vercel\.app|http:\/\/localhost:\d+)$/;
+function blockedHere(url?: string) {
+  if (!url || typeof window === "undefined") return false;
+  return url.startsWith(UBASE) && !UNDERSTUDY_PARENTS.test(location.origin);
+}
+
+const ALLOW = "autoplay; encrypted-media; fullscreen; clipboard-write; microphone; camera; display-capture";
+
+/** Starts false, latches true once the element gets within `margin` of the viewport. */
+export function useNear<T extends HTMLElement>(margin = "300px") {
+  const ref = useRef<T>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    const io = new IntersectionObserver((e) => {
+      if (e.some((x) => x.isIntersecting)) { setNear(true); io.disconnect(); }
+    }, { rootMargin: margin });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near, margin]);
+  return [ref, near] as const;
+}
+
+/**
+ * A real app rendered at a desktop viewport (`vw` px wide) and scaled down to
+ * whatever box it sits in, so a 1280px app reads as itself inside a 500px card.
+ * Nothing loads until `boot`; `interactive` toggles pointer events so a canvas
+ * or carousel can own the drag until the visitor focuses the demo.
+ */
+export function Embed({
+  view, boot = true, interactive = true, vw = 900, placeholder, onLoad,
+}: {
+  view: DemoView; boot?: boolean; interactive?: boolean; vw?: number; placeholder?: React.ReactNode; onLoad?: () => void;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const [loaded, setLoaded] = useState(false);
+  const [nonce, setNonce] = useState(0);
+  useEffect(() => {
+    const el = box.current!;
+    const ro = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const [blocked, setBlocked] = useState(false);
+  useEffect(() => { setBlocked(blockedHere(view.url)); }, [view.url]);
+  const local = Boolean(view.deck || view.video);
+  // Everything, Deck's replica included, lays out at a desktop width and scales down to the box,
+  // so a small card shows the real desktop layout instead of a cramped reflow.
+  const s = size.w ? Math.min(1, size.w / vw) : 1;
+  const w = size.w / s, h = size.h / s;
+
+  return (
+    <div ref={box} className="relative w-full h-full overflow-clip bg-white">
+      {blocked ? (
+        <div className="absolute inset-0 grid place-items-center bg-neutral-50 p-6 text-center">
+          <div className="max-w-xs text-[13px] text-neutral-600 leading-relaxed">
+            <p className="text-[15px] font-semibold text-neutral-900">{view.label} runs live on keugenelee.com</p>
+            <p className="mt-1.5">Understudy only lets its own domains embed it, so this preview host can&apos;t frame it.</p>
+            <a href={view.url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-neutral-900 text-white px-4 py-2 text-[12px]">Open the live app <ExternalLink size={12} /></a>
+          </div>
+        </div>
+      ) : view.video ? (
+        boot && <video src={view.video} poster={view.poster} autoPlay muted loop playsInline className="absolute inset-0 w-full h-full object-contain bg-white" />
+      ) : view.deck ? (
+        boot && size.h > 0 && <div style={{ width: w, height: h, transform: `scale(${s})`, transformOrigin: "0 0", pointerEvents: interactive ? "auto" : "none" }}><DeckApp height={h} /></div>
+      ) : (
+        boot && size.w > 0 && (
+          <iframe
+            key={nonce}
+            src={view.url}
+            title={view.label}
+            allow={ALLOW}
+            onLoad={() => { setLoaded(true); onLoad?.(); }}
+            className="absolute left-0 top-0 border-0 bg-white"
+            style={{ width: w, height: h, transform: `scale(${s})`, transformOrigin: "0 0", pointerEvents: interactive ? "auto" : "none" }}
+          />
+        )
+      )}
+      {!local && !blocked && !loaded && (
+        <div className="absolute inset-0 grid place-items-center pointer-events-none">
+          {placeholder ?? <BootShimmer />}
+        </div>
+      )}
+      {!local && boot && interactive && (
+        <div className="absolute right-2 bottom-2 flex gap-1 opacity-0 hover:opacity-100 focus-within:opacity-100 transition-opacity">
+          <button onClick={() => { setLoaded(false); setNonce((n) => n + 1); }} className="rounded-md bg-black/70 text-white p-1.5" aria-label="Reload demo"><RotateCw size={12} /></button>
+          <a href={view.url} target="_blank" rel="noopener noreferrer" className="rounded-md bg-black/70 text-white p-1.5" aria-label="Open in new tab"><ExternalLink size={12} /></a>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BootShimmer() {
+  return (
+    <div className="flex flex-col items-center gap-3 text-[12px] text-neutral-400">
+      <div className="w-8 h-8 rounded-full border-2 border-neutral-200 border-t-neutral-500 animate-spin" />
+      booting live app…
+    </div>
+  );
+}
+
+/** Tabs over an Embed for projects with more than one view. */
+export function DemoTabs({ name, views: given, boot, interactive, vw, className = "", tabClass, activeTabClass, placeholder, gate }: {
+  name: string; views?: DemoView[]; boot?: boolean; interactive?: boolean; vw?: number; className?: string; tabClass?: string; activeTabClass?: string; placeholder?: React.ReactNode;
+  /** Page owns the wheel until the visitor clicks in, so scrolling past a demo never gets trapped inside it. */
+  gate?: boolean;
+}) {
+  const views = given ?? DEMOS[name] ?? [];
+  const [i, setI] = useState(0);
+  const [on, setOn] = useState(false);
+  if (!views.length) return null;
+  const live = gate ? on && interactive !== false : interactive;
+  return (
+    <div className={`flex flex-col min-h-0 ${className}`} onPointerLeave={gate ? () => setOn(false) : undefined}>
+      {views.length > 1 && (
+        <div className="flex gap-1 p-1.5 overflow-x-auto shrink-0">
+          {views.map((v, k) => (
+            <button key={v.label} onClick={() => setI(k)} className={`${k === i ? activeTabClass ?? "bg-black text-white" : tabClass ?? "text-neutral-500 hover:text-black"} whitespace-nowrap text-[11px] px-2.5 py-1 rounded-md transition-colors`}>{v.label}</button>
+          ))}
+        </div>
+      )}
+      <div className="relative flex-1 min-h-0">
+        <Embed key={views[i].label} view={views[i]} boot={boot} interactive={live} vw={vw} placeholder={placeholder} />
+        {gate && !on && !views[i].deck && !views[i].video && (
+          <button onClick={() => setOn(true)} className="group absolute inset-0 grid place-items-center bg-transparent hover:bg-black/[0.04] transition-colors" aria-label={`Use ${name} live`}>
+            <span className="rounded-full bg-black/80 text-white px-4 py-2 text-[12px] tracking-wide opacity-0 group-hover:opacity-100 transition-opacity shadow-lg">Click to use {name} live</span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

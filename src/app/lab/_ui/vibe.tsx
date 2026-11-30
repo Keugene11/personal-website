@@ -1,0 +1,68 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { ago, hrs, type Live } from "./live";
+import { sessions } from "./status-kit";
+
+/**
+ * What I'm up to, said like a person: "locked in", "reading the scaling laws paper",
+ * "modeling amazon", "not locked in · playing cs2", "offline · probably asleep".
+ */
+
+export type VibeKind = "flow" | "build" | "read" | "model" | "grind" | "talk" | "browse" | "play" | "break" | "away" | "off";
+export type Vibe = { kind: VibeKind; head: string; sub: string; on: boolean; dot: string; emoji: string; dur: string | null; start: number | null; game: string | null; subject: string | null };
+
+const GAME_NAMES: Record<string, string> = { cs2: "CS2", csgo: "CS:GO", rdr2: "Red Dead 2", valorant: "Valorant", "valorant-win64-shipping": "Valorant", tft: "TFT", "league of legends": "League", dota2: "Dota 2", minecraft: "Minecraft", fortniteclient: "Fortnite", "fortniteclient-win64-shipping": "Fortnite", r5apex: "Apex", overwatch: "Overwatch", eldenring: "Elden Ring", gta5: "GTA V", chess: "chess" };
+export const gameName = (g: string) => GAME_NAMES[g.toLowerCase()] ?? g;
+
+const MODEL = /\b(model|modeling|modelling|valuation|dcf|10-q|10-k|earnings|balance sheet|income statement|cash flow|comps|s-1)\b/i;
+const pick = (xs: string[]) => xs[Math.floor(Date.now() / 3.6e6) % xs.length]; // changes hourly, stable within the hour
+const nyHour = () => Number(new Date().toLocaleTimeString("en-GB", { timeZone: "America/New_York", hour12: false }).slice(0, 2));
+
+export function vibeOf(live: Live | null): Vibe | null {
+  const v = vibeCore(live);
+  if (!v || !live) return null;
+  const n = live.now, now = Date.now() / 1000;
+  const sess = sessions(live), cur = sess[sess.length - 1];
+  const start = v.on ? (cur && now - cur.e < 1200 ? cur.s : (n.since ?? now) - 300) : null;
+  return { ...v, start, game: n.game ?? null, subject: v.on ? (n.subject ?? null) : null };
+}
+
+function vibeCore(live: Live | null): Omit<Vibe, "start" | "game" | "subject"> | null {
+  if (!live) return null;
+  const n = live.now as Live["now"] & { personal?: boolean; game?: string | null; focus?: number | null };
+  const now = Date.now() / 1000;
+  const sess = sessions(live), cur = sess[sess.length - 1];
+  const dur = cur && now - cur.e < 1200 ? hrs(Math.max(60, Math.round(now - cur.s))) : null;
+  const G = "#3fb950", Y = "#d29922", R = "#e5534b", D = "var(--g-dim)";
+  if (!n.online) {
+    const t = n.seen ?? n.since, h = nyHour();
+    return { kind: "off", on: false, dot: D, emoji: "💤", dur: null, head: h >= 1 && h < 10 ? "asleep, probably" : "offline", sub: t ? `last online ${ago(t)}` : "offline" };
+  }
+  if (n.game) return { kind: "play", on: true, dot: R, emoji: "🎮", dur, head: pick(["not locked in", "not locked in at all", "taking an L on productivity"]), sub: `playing ${gameName(n.game)}${dur ? ` for ${dur}` : ""}` };
+  if (n.personal) return { kind: "break", on: true, dot: Y, emoji: "🍿", dur, head: pick(["on a break", "recharging", "touching grass (digitally)"]), sub: "back soon, allegedly" };
+  if (n.idle || !n.category) return { kind: "away", on: false, dot: Y, emoji: "🚶", dur: null, head: "afk", sub: `stepped away · last active ${ago(n.since ?? n.seen ?? now)}` };
+  const line = n.line ?? "", f = n.focus ?? 0, proj = n.project;
+  const durS = dur ? ` · for ${dur}` : "";
+  switch (n.category) {
+    case "coding":
+      return f >= 6
+        ? { kind: "flow", on: true, dot: G, emoji: "🔒", dur, head: pick(["locked in", "in flow state", "in the zone", "cooking"]), sub: `${line || `building ${proj ?? "something"}`}${durS}` }
+        : { kind: "build", on: true, dot: G, emoji: "🛠️", dur, head: pick(["building", "shipping", "tinkering"]), sub: `${line || `working on ${proj ?? "a project"}`}${durS}` };
+    case "learning":
+      return MODEL.test(line)
+        ? { kind: "model", on: true, dot: G, emoji: "📈", dur, head: pick(["modeling stocks", "in a spreadsheet", "doing the math"]), sub: `${line}${durS}` }
+        : { kind: "read", on: true, dot: G, emoji: "📖", dur, head: "reading", sub: `${line || "something long"}${durS}` };
+    case "job_hunting": return { kind: "grind", on: true, dot: G, emoji: "📨", dur, head: "on the grind", sub: `sending things out${durS}` };
+    case "communication": return { kind: "talk", on: true, dot: G, emoji: "💬", dur, head: "in the dms", sub: `answering messages${durS} · good time to send one` };
+    case "browsing": return { kind: "browse", on: true, dot: Y, emoji: "🧭", dur, head: "researching", sub: `${line || "poking around the internet"}${durS}` };
+    default: return { kind: "build", on: true, dot: G, emoji: "⚡", dur, head: "working", sub: `${line || "at the desk"}${durS}` };
+  }
+}
+
+/** Re-render every 30s so durations and "x ago" keep moving. */
+export function useVibe(live: Live | null) {
+  const [, t] = useState(0);
+  useEffect(() => { const id = setInterval(() => t((x) => x + 1), 30000); return () => clearInterval(id); }, []);
+  return vibeOf(live);
+}
