@@ -26,32 +26,23 @@ export const NOISE = "!<>-_\\/[]{}=+*^?#________";
 /** How lively the torus is: `speed` scales its spin, `dim` its ink (1 = normal). Read every frame, so changing it never restarts the canvas. */
 export type TorusMood = { speed: number; dim: number };
 
-export function AsciiTorus({ theme, mood }: { theme: string; mood?: TorusMood }) {
+/**
+ * The original torus from the first Glyph build (29 Nov): plain text in a <pre>, one amber color, smaller.
+ * `theme` and `mood` are accepted for compatibility; mood still speeds up / slows down the spin.
+ */
+export function AsciiTorus({ mood }: { theme?: string; mood?: TorusMood }) {
   const moodRef = useRef<TorusMood>({ speed: 1, dim: 1 });
   const speed = mood?.speed ?? 1, dim = mood?.dim ?? 1;
   useEffect(() => { moodRef.current = { speed, dim }; }, [speed, dim]);
-  const ref = useRef<HTMLCanvasElement>(null);
+  const ref = useRef<HTMLPreElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   useEffect(() => {
-    const canvas = ref.current!, box = wrap.current!;
-    const ctx = canvas.getContext("2d")!;
-    const css = getComputedStyle(box);
-    const art = css.getPropertyValue("--g-art").trim() || "#ffb23f";
-    const lo = parseFloat(css.getPropertyValue("--g-art-lo")) || 1;
-    const weight = css.getPropertyValue("--g-art-w").trim() || "400";
-    const trail = css.getPropertyValue("--g-acc").trim() || art;
-    const fontFamily = getComputedStyle(document.body).getPropertyValue("--font-mono-jb").trim() || "monospace";
+    const pre = ref.current!, box = wrap.current!;
     let cols = 80, rows = 40;
-    const CW = 7.2, CH = 13;
+    const CW = 7.2, CH = 13; // must match the font metrics below
     const heat: number[] = [];
     const size = () => {
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = box.clientWidth * dpr; canvas.height = box.clientHeight * dpr;
-      canvas.style.width = `${box.clientWidth}px`; canvas.style.height = `${box.clientHeight}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.font = `${weight} 12px ${fontFamily}, monospace`;
-      ctx.textBaseline = "top";
       cols = Math.max(20, Math.floor(box.clientWidth / CW));
       rows = Math.max(12, Math.floor(box.clientHeight / CH));
       heat.length = cols * rows; heat.fill(0);
@@ -82,23 +73,21 @@ export function AsciiTorus({ theme, mood }: { theme: string; mood?: TorusMood })
       if (!drag) { vx += (0.004 - vx) * 0.02; vy += (0.011 - vy) * 0.02; }
       const cxr = Math.cos(rx), sxr = Math.sin(rx), cyr = Math.cos(ry), syr = Math.sin(ry);
       const aspect = (cols * CW) / (rows * CH);
-      ctx.clearRect(0, 0, cols * CW + CW, rows * CH + CH);
+      let s = "";
       for (let j = 0; j < rows; j++) {
         for (let i = 0; i < cols; i++) {
           const h = heat[j * cols + i];
-          if (h > 0.05) {
-            heat[j * cols + i] = h * 0.9;
-            ctx.globalAlpha = Math.min(1, h + 0.2); ctx.fillStyle = trail;
-            ctx.fillText(NOISE[(Math.random() * NOISE.length) | 0], i * CW, j * CH);
-            continue;
-          }
-          const u = ((i + 0.5) / cols * 2 - 1) * aspect * 0.78;
-          const v = -((j + 0.5) / rows * 2 - 1) * 0.78;
+          if (h > 0.05) { heat[j * cols + i] = h * 0.9; s += NOISE[(Math.random() * NOISE.length) | 0]; continue; }
+          // ray from camera at z=-3.2
+          const u = ((i + 0.5) / cols * 2 - 1) * aspect * 1.25;
+          const v = -((j + 0.5) / rows * 2 - 1) * 1.25;
+          let ox = 0, oy = 0, oz = -3.2;
           const len = Math.hypot(u, v, 1.6);
           const dx = u / len, dy = v / len, dz = 1.6 / len;
           let t = 0, hit = false, px = 0, py = 0, pz = 0;
           for (let k = 0; k < 28; k++) {
-            px = dx * t; py = dy * t; pz = -3.2 + dz * t;
+            px = ox + dx * t; py = oy + dy * t; pz = oz + dz * t;
+            // rotate point into torus space
             let y1 = py * cxr - pz * sxr, z1 = py * sxr + pz * cxr;
             const x2 = px * cyr + z1 * syr; z1 = -px * syr + z1 * cyr;
             const q = Math.hypot(x2, y1) - R2;
@@ -107,27 +96,29 @@ export function AsciiTorus({ theme, mood }: { theme: string; mood?: TorusMood })
             t += d;
             if (t > 6) break;
           }
-          if (!hit) continue;
+          if (!hit) { s += " "; continue; }
+          // normal of torus in its own space
           const k2 = Math.hypot(px, py);
-          let nx = px - (px / k2) * R2, ny = py - (py / k2) * R2, nz = pz;
+          const cx = (px / k2) * R2, cy = (py / k2) * R2;
+          let nx = px - cx, ny = py - cy, nz = pz;
           const nl = Math.hypot(nx, ny, nz); nx /= nl; ny /= nl; nz /= nl;
+          // rotate normal back to view space (inverse rotation)
           const nx1 = nx * cyr - nz * syr, nz1 = nx * syr + nz * cyr;
           const ny2 = ny * cxr + nz1 * sxr, nz2 = -ny * sxr + nz1 * cxr;
           const L = Math.max(0, nx1 * -0.5 + ny2 * 0.6 + nz2 * -0.62);
-          ctx.globalAlpha = (lo + (1 - lo) * Math.min(1, L * 1.15)) * m.dim;
-          ctx.fillStyle = art;
-          ctx.fillText(RAMP[Math.min(RAMP.length - 1, 1 + Math.floor(L * (RAMP.length - 1)))], i * CW, j * CH);
+          s += RAMP[Math.min(RAMP.length - 1, 1 + Math.floor(L * (RAMP.length - 1)))];
         }
+        s += "\n";
       }
-      ctx.globalAlpha = 1;
+      pre.textContent = s;
       if (!reduced) raf = requestAnimationFrame(frame);
     };
     frame();
     return () => { cancelAnimationFrame(raf); ro.disconnect(); box.removeEventListener("pointerdown", down); window.removeEventListener("pointerup", up); box.removeEventListener("pointermove", move); };
-  }, [reduced, theme]);
+  }, [reduced]);
   return (
     <div ref={wrap} className="absolute inset-0 overflow-hidden cursor-grab active:cursor-grabbing touch-none select-none" aria-hidden>
-      <canvas ref={ref} className="block" />
+      <pre ref={ref} className="m-0 text-[12px] leading-[13px] tracking-[0] whitespace-pre" style={{ color: "var(--g-acc)", opacity: dim, fontFamily: "var(--font-mono-jb), monospace", letterSpacing: 0 }} />
     </div>
   );
 }

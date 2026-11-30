@@ -345,7 +345,7 @@ export function CleanCard({ live }: { live: Live | null }) {
             <Avatar v={v} size={46} />
             <div className="min-w-0 flex-1">
               <p className="text-[16.5px] font-semibold leading-tight">Keugene Lee</p>
-              <p className="text-[12.5px] text-(--g-mut)">{off ? v.sub : v?.on ? "usually replies in minutes right now" : "…"}</p>
+              {off && <p className="text-[12.5px] text-(--g-mut)">{v.sub}</p>}
             </div>
             <OnlineBadge v={v} />
           </div>

@@ -309,7 +309,7 @@ export function GlyphSite({ v = {}, mapLive }: { v?: SiteVariant; mapLive?: (l: 
           </div>
           <p className="mt-10 text-[11px] text-(--g-dim) hidden lg:block">drag the torus ↗</p>
         </div>
-        <div className="absolute inset-0 lg:relative opacity-20 lg:opacity-100">
+        <div className="absolute inset-0 lg:relative opacity-40 lg:opacity-100">
           <AsciiTorus theme={theme} mood={v.torusMood ? moodOf(live).mood : undefined} />
         </div>
       </header>
