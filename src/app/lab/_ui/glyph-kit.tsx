@@ -49,7 +49,7 @@ export function AsciiTorus({ mood }: { theme?: string; mood?: TorusMood }) {
     };
     size();
     const ro = new ResizeObserver(size); ro.observe(box);
-    let rx = 0.6, ry = 0, vx = 0.0028, vy = 0.0075, last = 0;
+    let rx = 0.6, ry = 0, vx = 0.004, vy = 0.011;
     let drag: { x: number; y: number } | null = null;
     const down = (e: PointerEvent) => { drag = { x: e.clientX, y: e.clientY }; };
     const up = () => { drag = null; };
@@ -67,12 +67,10 @@ export function AsciiTorus({ mood }: { theme?: string; mood?: TorusMood }) {
     box.addEventListener("pointermove", move);
     let raf = 0;
     const R1 = 0.42, R2 = 1.0;
-    const frame = (t: number) => {
+    const frame = () => {
       const m = moodRef.current;
-      // time-based (60fps units) so 120/144Hz screens don't spin it 2x faster
-      const k = last ? Math.min(3, (t - last) / 16.67) : 1; last = t;
-      rx += vx * m.speed * k; ry += vy * m.speed * k;
-      if (!drag) { vx += (0.0028 - vx) * 0.02 * k; vy += (0.0075 - vy) * 0.02 * k; }
+      rx += vx * m.speed; ry += vy * m.speed;
+      if (!drag) { vx += (0.004 - vx) * 0.02; vy += (0.011 - vy) * 0.02; }
       const cxr = Math.cos(rx), sxr = Math.sin(rx), cyr = Math.cos(ry), syr = Math.sin(ry);
       const aspect = (cols * CW) / (rows * CH);
       let s = "";
@@ -115,7 +113,7 @@ export function AsciiTorus({ mood }: { theme?: string; mood?: TorusMood }) {
       pre.textContent = s;
       if (!reduced) raf = requestAnimationFrame(frame);
     };
-    frame(0);
+    frame();
     return () => { cancelAnimationFrame(raf); ro.disconnect(); box.removeEventListener("pointerdown", down); window.removeEventListener("pointerup", up); box.removeEventListener("pointermove", move); };
   }, [reduced]);
   return (
