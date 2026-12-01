@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { projects, hasDemo, DemoModal, useEmail, LINKS, useReducedMotion, type LabProject, useSmoothScroll } from "./shared";
 import { DemoTabs, DEMOS, SPLIT, useNear, type DemoView } from "./demo";
-import { AMBER, THEMES, NOISE, AsciiTorus, type Theme } from "./glyph-kit";
+import { AMBER, THEMES, NOISE, AsciiTorus, type Theme, type TorusFeel } from "./glyph-kit";
 import { useLive, NowDot, LiveFeed, presence, type Live } from "./live";
 import { LiveLine, useLiveTitle, moodOf, rows, StatLine, PillProto, type Row } from "./watcher-kit";
 import { Sun, Moon, ArrowUp, Mail, Github, Linkedin, FileText, Check } from "lucide-react";
@@ -227,6 +227,7 @@ function DirectMessage({ live }: { live: Live | null }) {
 /** What a version of the site turns on. Empty = the plain Glyph page at /lab/7. */
 export type SiteVariant = {
   torusMood?: boolean;      // torus spins/dims with what I'm doing
+  feel?: TorusFeel;         // torus speed / drag tuning
   subtitle?: boolean;       // typed "right now: …" line in the hero
   cardStats?: boolean;      // "last worked on 2h ago · 6h this week" on each card
   sortCards?: boolean;      // cards ordered by most recent work
@@ -310,7 +311,7 @@ export function GlyphSite({ v = {}, mapLive }: { v?: SiteVariant; mapLive?: (l: 
           <p className="mt-10 text-[11px] text-(--g-dim) hidden lg:block">drag the torus ↗</p>
         </div>
         <div className="absolute inset-0 lg:relative opacity-40 lg:opacity-100">
-          <AsciiTorus theme={theme} mood={v.torusMood ? moodOf(live).mood : undefined} />
+          <AsciiTorus theme={theme} mood={v.torusMood ? moodOf(live).mood : undefined} feel={v.feel} />
         </div>
       </header>
 

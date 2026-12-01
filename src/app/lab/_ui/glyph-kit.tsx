@@ -30,7 +30,13 @@ export type TorusMood = { speed: number; dim: number };
  * The original torus from the first Glyph build (29 Nov): plain text in a <pre>, one amber color, smaller.
  * `theme` and `mood` are accepted for compatibility; mood still speeds up / slows down the spin.
  */
-export function AsciiTorus({ mood }: { theme?: string; mood?: TorusMood }) {
+/** Feel knobs (torus tuning, 1 Dec). spin: x the original base speed · sens: drag strength · ease: how fast it settles back
+ * after a drag · grab: torus follows the cursor (vs. drag sets a spin speed) · time: same speed on any refresh rate · zoom: 1.25 normal, lower = bigger. */
+export type TorusFeel = { spin: number; sens: number; ease: number; grab: boolean; time: boolean; zoom: number };
+export const FEEL_DEFAULT: TorusFeel = { spin: 0.8, sens: 0.0008, ease: 0.02, grab: false, time: false, zoom: 1.25 };
+
+export function AsciiTorus({ mood, feel = FEEL_DEFAULT }: { theme?: string; mood?: TorusMood; feel?: TorusFeel }) {
+  const feelRef = useRef(feel); feelRef.current = feel;
   const moodRef = useRef<TorusMood>({ speed: 1, dim: 1 });
   const speed = mood?.speed ?? 1, dim = mood?.dim ?? 1;
   useEffect(() => { moodRef.current = { speed, dim }; }, [speed, dim]);
@@ -49,7 +55,8 @@ export function AsciiTorus({ mood }: { theme?: string; mood?: TorusMood }) {
     };
     size();
     const ro = new ResizeObserver(size); ro.observe(box);
-    let rx = 0.6, ry = 0, vx = 0.0032, vy = 0.0088;
+    const f0 = feelRef.current;
+    let rx = 0.6, ry = 0, vx = 0.004 * f0.spin, vy = 0.011 * f0.spin, last = 0;
     let drag: { x: number; y: number } | null = null;
     const down = (e: PointerEvent) => { drag = { x: e.clientX, y: e.clientY }; };
     const up = () => { drag = null; };
@@ -60,17 +67,22 @@ export function AsciiTorus({ mood }: { theme?: string; mood?: TorusMood }) {
         const x = cx + dx, y = cy + dy;
         if (x >= 0 && y >= 0 && x < cols && y < rows) heat[y * cols + x] = 1;
       }
-      if (drag) { vy = (e.clientX - drag.x) * 0.0008; vx = (e.clientY - drag.y) * 0.0008; drag = { x: e.clientX, y: e.clientY }; }
+      if (drag) {
+        const f = feelRef.current, ddx = (e.clientX - drag.x) * f.sens, ddy = (e.clientY - drag.y) * f.sens;
+        if (f.grab) { ry += ddx; rx += ddy; vy = vy * 0.5 + ddx * 0.5; vx = vx * 0.5 + ddy * 0.5; } else { vy = ddx; vx = ddy; }
+        drag = { x: e.clientX, y: e.clientY };
+      }
     };
     box.addEventListener("pointerdown", down);
     window.addEventListener("pointerup", up);
     box.addEventListener("pointermove", move);
     let raf = 0;
     const R1 = 0.42, R2 = 1.0;
-    const frame = () => {
-      const m = moodRef.current;
-      rx += vx * m.speed; ry += vy * m.speed;
-      if (!drag) { vx += (0.0032 - vx) * 0.02; vy += (0.0088 - vy) * 0.02; }
+    const frame = (now = 0) => {
+      const m = moodRef.current, f = feelRef.current;
+      const k = f.time && last && now ? Math.min(3, (now - last) / 16.67) : 1; last = now;
+      if (!(drag && f.grab)) { rx += vx * m.speed * k; ry += vy * m.speed * k; }
+      if (!drag) { const e = 1 - Math.pow(1 - f.ease, k); vx += (0.004 * f.spin - vx) * e; vy += (0.011 * f.spin - vy) * e; }
       const cxr = Math.cos(rx), sxr = Math.sin(rx), cyr = Math.cos(ry), syr = Math.sin(ry);
       const aspect = (cols * CW) / (rows * CH);
       let s = "";
@@ -79,8 +91,8 @@ export function AsciiTorus({ mood }: { theme?: string; mood?: TorusMood }) {
           const h = heat[j * cols + i];
           if (h > 0.05) { heat[j * cols + i] = h * 0.9; s += NOISE[(Math.random() * NOISE.length) | 0]; continue; }
           // ray from camera at z=-3.2
-          const u = ((i + 0.5) / cols * 2 - 1) * aspect * 1.25;
-          const v = -((j + 0.5) / rows * 2 - 1) * 1.25;
+          const u = ((i + 0.5) / cols * 2 - 1) * aspect * f.zoom;
+          const v = -((j + 0.5) / rows * 2 - 1) * f.zoom;
           let ox = 0, oy = 0, oz = -3.2;
           const len = Math.hypot(u, v, 1.6);
           const dx = u / len, dy = v / len, dz = 1.6 / len;
@@ -113,7 +125,7 @@ export function AsciiTorus({ mood }: { theme?: string; mood?: TorusMood }) {
       pre.textContent = s;
       if (!reduced) raf = requestAnimationFrame(frame);
     };
-    frame();
+    frame(0);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); box.removeEventListener("pointerdown", down); window.removeEventListener("pointerup", up); box.removeEventListener("pointermove", move); };
   }, [reduced]);
   return (
