@@ -15,7 +15,7 @@ import { FEEL_DEFAULT, type TorusFeel } from "./lab/_ui/glyph-kit";
  */
 const B = FEEL_DEFAULT;
 const FEELS: { name: string; feel: TorusFeel }[] = [
-  { name: "live now: original, 20% slower", feel: B },
+  { name: "live now: #7 speed, #1 drag", feel: B },
   { name: "the very first one, exact", feel: { ...B, spin: 1 } },
   { name: "first one, grab-and-turn drag", feel: { ...B, spin: 1, grab: true, sens: 0.008 } },
   { name: "slow drift, grab-and-turn", feel: { ...B, spin: 0.55, grab: true, sens: 0.008, ease: 0.015 } },

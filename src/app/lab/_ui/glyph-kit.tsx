@@ -33,7 +33,7 @@ export type TorusMood = { speed: number; dim: number };
 /** Feel knobs (torus tuning, 1 Dec). spin: x the original base speed · sens: drag strength · ease: how fast it settles back
  * after a drag · grab: torus follows the cursor (vs. drag sets a spin speed) · time: same speed on any refresh rate · zoom: 1.25 normal, lower = bigger. */
 export type TorusFeel = { spin: number; sens: number; ease: number; grab: boolean; time: boolean; zoom: number };
-export const FEEL_DEFAULT: TorusFeel = { spin: 0.8, sens: 0.0008, ease: 0.02, grab: false, time: false, zoom: 1.25 };
+export const FEEL_DEFAULT: TorusFeel = { spin: 0.6, sens: 0.0008, ease: 0.02, grab: false, time: false, zoom: 1.25 };
 
 export function AsciiTorus({ mood, feel = FEEL_DEFAULT }: { theme?: string; mood?: TorusMood; feel?: TorusFeel }) {
   const feelRef = useRef(feel); feelRef.current = feel;
