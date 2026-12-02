@@ -6,7 +6,7 @@ import { sessions } from "./status-kit";
 
 /**
  * What I'm up to, said like a person: "locked in", "reading the scaling laws paper",
- * "modeling amazon", "not locked in · playing cs2", "offline · probably asleep".
+ * "modeling amazon", "off the clock · playing cs2", "offline".
  */
 
 export type VibeKind = "flow" | "build" | "read" | "model" | "grind" | "talk" | "browse" | "play" | "break" | "away" | "off";
@@ -34,14 +34,14 @@ function vibeCore(live: Live | null): Omit<Vibe, "start" | "game" | "subject"> |
   const now = Date.now() / 1000;
   const sess = sessions(live), cur = sess[sess.length - 1];
   const dur = cur && now - cur.e < 1200 ? hrs(Math.max(60, Math.round(now - cur.s))) : null;
-  const G = "#3fb950", Y = "#d29922", R = "#e5534b", D = "var(--g-dim)";
+  const G = "#3fb950", Y = "#d29922", D = "var(--g-dim)";
   if (!n.online) {
     const t = n.seen ?? n.since, h = nyHour();
-    return { kind: "off", on: false, dot: D, emoji: "💤", dur: null, head: h >= 1 && h < 10 ? "asleep, probably" : "offline", sub: t ? `last online ${ago(t)}` : "offline" };
+    return { kind: "off", on: false, dot: D, emoji: "💤", dur: null, head: h >= 1 && h < 10 ? "asleep" : "offline", sub: t ? `last online ${ago(t)}` : "offline" };
   }
-  if (n.game) return { kind: "play", on: true, dot: R, emoji: "🎮", dur, head: pick(["not locked in", "not locked in at all", "taking an L on productivity"]), sub: `playing ${gameName(n.game)}${dur ? ` for ${dur}` : ""}` };
-  if (n.personal) return { kind: "break", on: true, dot: Y, emoji: "🍿", dur, head: pick(["on a break", "recharging", "touching grass (digitally)"]), sub: "back soon, allegedly" };
-  if (n.idle || !n.category) return { kind: "away", on: false, dot: Y, emoji: "🚶", dur: null, head: "afk", sub: `stepped away · last active ${ago(n.since ?? n.seen ?? now)}` };
+  if (n.game) return { kind: "play", on: true, dot: Y, emoji: "🎮", dur, head: "off the clock", sub: `playing ${gameName(n.game)}${dur ? ` for ${dur}` : ""}` };
+  if (n.personal) return { kind: "break", on: true, dot: Y, emoji: "🍿", dur, head: "on a break", sub: "back in a bit" };
+  if (n.idle || !n.category) return { kind: "away", on: false, dot: Y, emoji: "🚶", dur: null, head: "away", sub: `stepped away · last active ${ago(n.since ?? n.seen ?? now)}` };
   const line = n.line ?? "", f = n.focus ?? 0, proj = n.project;
   const durS = dur ? ` · for ${dur}` : "";
   switch (n.category) {

@@ -350,7 +350,7 @@ export function CleanCard({ live }: { live: Live | null }) {
                 ? <img src={img} alt="" className={`${v.game ? "w-24 h-11" : "w-14 h-14"} rounded-lg object-cover shrink-0`} />
                 : <span className="w-14 h-14 rounded-lg grid place-items-center text-[26px] shrink-0" style={{ background: "color-mix(in srgb, var(--g-acc) 14%, transparent)" }}>{v.emoji}</span>}
               <div className="min-w-0">
-                <p className="text-[15px] font-bold leading-tight" style={{ color: v.kind === "play" ? "#e5534b" : AMBER }}>{v.head}</p>
+                <p className="text-[15px] font-bold leading-tight" style={{ color: AMBER }}>{v.head}</p>
                 <p className="mt-0.5 text-[13px] text-(--g-fg) leading-snug">{v.sub.replace(/ · for \S+$/, "").replace(/ for \S+$/, "")}</p>
                 {v.start && <p className="mt-1 text-[11.5px] text-(--g-mut)">for <Elapsed since={v.start} /></p>}
               </div>
