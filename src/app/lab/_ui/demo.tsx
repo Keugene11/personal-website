@@ -20,6 +20,8 @@ export const DEMOS: Record<string, DemoView[]> = {
   ],
   Tarrow: [{ label: "Chat", url: "https://tarrow.vercel.app" }],
   Deck: [{ label: "Deck", deck: true }],
+  Bookshelf: [{ label: "Read", url: "https://bookshelf-demo-ten.vercel.app" }],
+  FounderTube: [{ label: "Watch", url: "https://foundertube-hazel.vercel.app" }],
   Otto: [
     { label: "Try Otto", url: "https://cluely-delta.vercel.app/demo" },
     { label: "Landing", url: "https://cluely-delta.vercel.app" },
@@ -157,7 +159,8 @@ export function DemoTabs({ name, views: given, boot, interactive, vw, className 
   const [i, setI] = useState(0);
   const [on, setOn] = useState(false);
   if (!views.length) return null;
-  const live = gate ? on && interactive !== false : interactive;
+  // Deck's replica has no click-to-use overlay (it's not an iframe that traps the wheel), so it's live from the start.
+  const live = gate ? (on || Boolean(views[i]?.deck)) && interactive !== false : interactive;
   return (
     <div className={`flex flex-col min-h-0 ${className}`} onPointerLeave={gate ? () => setOn(false) : undefined}>
       {views.length > 1 && (
