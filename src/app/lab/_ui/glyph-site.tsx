@@ -62,7 +62,7 @@ function Card({ p, i, open, stat }: { p: LabProject; i: number; open: () => void
   const rec = Boolean(DEMOS[p.name]?.[0]?.video);
   const split = SPLIT[p.name];
   return (
-    <article ref={ref} onMouseEnter={() => setRun((r) => r + 1)} className={`group relative border border-(--g-line) hover:border-(--g-acc) transition-colors p-4 sm:p-6 ${live && !split ? "grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] gap-6 lg:gap-8 items-start" : ""}`}>
+    <article ref={ref} id={p.name.toLowerCase()} onMouseEnter={() => setRun((r) => r + 1)} className={`group relative border border-(--g-line) hover:border-(--g-acc) transition-colors p-4 sm:p-6 ${live && !split ? "grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] gap-6 lg:gap-8 items-start" : ""}`}>
       <div className="min-w-0">
       <span className="absolute -top-[9px] left-4 bg-(--g-bg) px-2 text-[11px] text-(--g-mut)">[{String(i).padStart(2, "0")}] ~/projects/{p.name.toLowerCase()}</span>
       <div className="flex flex-wrap items-baseline justify-between gap-3">

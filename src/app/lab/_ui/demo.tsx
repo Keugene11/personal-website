@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { RotateCw, ExternalLink } from "lucide-react";
 import DeckApp from "@/components/DeckApp";
+import WatcherApp from "./watcher-app";
 
 // Always the real deployment: .env.local points NEXT_PUBLIC_UNDERSTUDY_BASE at a
 // long-dead local server (localhost:3101), which made every Understudy demo blank.
 const UBASE = "https://understudy.live";
 
-export type DemoView = { label: string; url?: string; deck?: true; video?: string; poster?: string; note?: string };
+export type DemoView = { label: string; url?: string; deck?: true; watcher?: true; video?: string; poster?: string; note?: string };
 /** Every project's real, live views. Deck is a desktop app, so it gets its in-page replica. */
 export const DEMOS: Record<string, DemoView[]> = {
   Understudy: [
@@ -27,8 +28,12 @@ export const DEMOS: Record<string, DemoView[]> = {
     { label: "Landing", url: "https://cluely-delta.vercel.app" },
   ],
   SoundSense: [{ label: "Discover", url: "https://soundsense.vercel.app" }],
-  // The dashboard sits behind sign-in and refuses framing, so it plays its recorded walkthrough (demo data).
-  Watcher: [{ label: "Dashboard", video: "/watcher-demo.mp4", poster: "/watcher-poster.jpg" }],
+  // The real dashboard sits behind sign-in and refuses framing, so "Live on me" is its layout rebuilt in the
+  // page, fed by Watcher's public feed on me. The recording (demo data) shows the full coaching feedback.
+  Watcher: [
+    { label: "Live on me", watcher: true },
+    { label: "Recording", video: "/watcher-demo.mp4", poster: "/watcher-poster.jpg" },
+  ],
   Daily: [{ label: "Plan a day", url: "https://getdaily.live" }],
 };
 
@@ -92,7 +97,7 @@ export function Embed({
   }, []);
   const [blocked, setBlocked] = useState(false);
   useEffect(() => { setBlocked(blockedHere(view.url)); }, [view.url]);
-  const local = Boolean(view.deck || view.video);
+  const local = Boolean(view.deck || view.watcher || view.video);
   // Everything, Deck's replica included, lays out at a desktop width and scales down to the box,
   // so a small card shows the real desktop layout instead of a cramped reflow.
   const s = size.w ? Math.min(1, size.w / vw) : 1;
@@ -110,6 +115,8 @@ export function Embed({
         </div>
       ) : view.video ? (
         boot && <video src={view.video} poster={view.poster} autoPlay muted loop playsInline className="absolute inset-0 w-full h-full object-contain bg-white" />
+      ) : view.watcher ? (
+        boot && size.h > 0 && <div style={{ width: w, height: h, transform: `scale(${s})`, transformOrigin: "0 0", pointerEvents: interactive ? "auto" : "none" }}><WatcherApp height={h} /></div>
       ) : view.deck ? (
         boot && size.h > 0 && <div style={{ width: w, height: h, transform: `scale(${s})`, transformOrigin: "0 0", pointerEvents: interactive ? "auto" : "none" }}><DeckApp height={h} /></div>
       ) : (
