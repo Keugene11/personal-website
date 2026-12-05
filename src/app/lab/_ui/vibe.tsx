@@ -17,6 +17,21 @@ export const gameName = (g: string) => GAME_NAMES[g.toLowerCase()] ?? g;
 
 const MODEL = /\b(model|modeling|modelling|valuation|dcf|10-q|10-k|earnings|balance sheet|income statement|cash flow|comps|s-1)\b/i;
 const pick = (xs: string[]) => xs[Math.floor(Date.now() / 3.6e6) % xs.length]; // changes hourly, stable within the hour
+/**
+ * Watcher's line is written for me, not visitors ("reading situational awareness letter 5 with an ai assistant,
+ * pages 137-139"). Keep just the gist: first clause, no tools/page numbers/app names, at most 6 words.
+ */
+const TRAIL = new Set(["a", "an", "the", "and", "or", "of", "to", "for", "with", "on", "in", "at", "by", "from", "about", "into", "via"]);
+export function gist(line: string): string {
+  let s = line.split(/[,;:(—|]| - /)[0];
+  s = s
+    .replace(/\b(with|using|via|in|through)\s+(an?\s+|the\s+)?(ai|claude|chatgpt|gpt|llm|copilot|cursor|chrome|vs ?code|assistant)\b.*$/i, "")
+    .replace(/\b(on\s+)?(pages?|pp?\.?|ch(apter)?\.?|section)\s*\d[\d\s\-–]*.*$/i, "")
+    .trim();
+  const w = s.split(/\s+/).filter(Boolean).slice(0, 6);
+  while (w.length > 2 && TRAIL.has(w[w.length - 1].toLowerCase())) w.pop();
+  return w.join(" ");
+}
 const nyHour = () => Number(new Date().toLocaleTimeString("en-GB", { timeZone: "America/New_York", hour12: false }).slice(0, 2));
 
 export function vibeOf(live: Live | null): Vibe | null {
@@ -42,7 +57,7 @@ function vibeCore(live: Live | null): Omit<Vibe, "start" | "game" | "subject"> |
   if (n.game) return { kind: "play", on: true, dot: Y, emoji: "🎮", dur, head: "off the clock", sub: `playing ${gameName(n.game)}${dur ? ` for ${dur}` : ""}` };
   if (n.personal) return { kind: "break", on: true, dot: Y, emoji: "🍿", dur, head: "on a break", sub: "back in a bit" };
   if (n.idle || !n.category) return { kind: "away", on: false, dot: Y, emoji: "🚶", dur: null, head: "away", sub: `stepped away · last active ${ago(n.since ?? n.seen ?? now)}` };
-  const line = n.line ?? "", f = n.focus ?? 0, proj = n.project;
+  const line = gist(n.line ?? ""), f = n.focus ?? 0, proj = n.project;
   const durS = dur ? ` · for ${dur}` : "";
   switch (n.category) {
     case "coding":
@@ -52,7 +67,7 @@ function vibeCore(live: Live | null): Omit<Vibe, "start" | "game" | "subject"> |
     case "learning":
       return MODEL.test(line)
         ? { kind: "model", on: true, dot: G, emoji: "📈", dur, head: pick(["modeling stocks", "in a spreadsheet", "doing the math"]), sub: `${line}${durS}` }
-        : { kind: "read", on: true, dot: G, emoji: "📖", dur, head: "reading", sub: `${line || "something long"}${durS}` };
+        : { kind: "read", on: true, dot: G, emoji: "📖", dur, head: "reading", sub: `${line.replace(/^reading\s+/i, "") || "something long"}${durS}` };
     case "job_hunting": return { kind: "grind", on: true, dot: G, emoji: "📨", dur, head: "on the grind", sub: `sending things out${durS}` };
     case "communication": return { kind: "talk", on: true, dot: G, emoji: "💬", dur, head: "in the dms", sub: `answering messages${durS} · good time to send one` };
     case "browsing": return { kind: "browse", on: true, dot: Y, emoji: "🧭", dur, head: "researching", sub: `${line || "poking around the internet"}${durS}` };
