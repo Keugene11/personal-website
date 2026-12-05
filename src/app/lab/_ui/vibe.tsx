@@ -22,6 +22,7 @@ const pick = (xs: string[]) => xs[Math.floor(Date.now() / 3.6e6) % xs.length]; /
  * pages 137-139"). Keep just the gist: first clause, no tools/page numbers/app names, at most 6 words.
  */
 const TRAIL = new Set(["a", "an", "the", "and", "or", "of", "to", "for", "with", "on", "in", "at", "by", "from", "about", "into", "via", "his", "her", "my", "their", "its", "this", "that", "some", "while", "then"]);
+const PREP = new Set(["on", "about", "of", "for", "to", "in", "with", "from", "into", "at", "by", "and"]);
 export function gist(line: string): string {
   // first clause, and only the first activity ("reading X and debugging Y" -> "reading X")
   let s = line.split(/[,;:(—|]| - |\s+(?:and|while|then|plus|&)\s+(?=\w+ing\b)/i)[0];
@@ -29,8 +30,14 @@ export function gist(line: string): string {
     .replace(/\b(with|using|via|in|through)\s+(an?\s+|the\s+)?(ai|claude|chatgpt|gpt|llm|copilot|cursor|chrome|vs ?code|assistant)\b.*$/i, "")
     .replace(/\b(on\s+)?(pages?|pp?\.?|ch(apter)?\.?|section)\s*\d[\d\s\-–]*.*$/i, "")
     .trim();
-  const w = s.split(/\s+/).filter(Boolean).slice(0, 6);
-  while (w.length > 2 && TRAIL.has(w[w.length - 1].toLowerCase())) w.pop();
+  const all = s.split(/\s+/).filter(Boolean);
+  let w = all.slice(0, 6);
+  // Cut short? End at a phrase boundary ("essay on ai's" -> "essay"), never mid-phrase.
+  if (all.length > 6) {
+    const k = w.findLastIndex((x, i) => i >= 2 && PREP.has(x.toLowerCase()));
+    if (k > 0) w = w.slice(0, k);
+  }
+  while (w.length > 2 && (TRAIL.has(w[w.length - 1].toLowerCase()) || /'s$/i.test(w[w.length - 1]) && all.length > w.length)) w.pop();
   return w.join(" ");
 }
 const nyHour = () => Number(new Date().toLocaleTimeString("en-GB", { timeZone: "America/New_York", hour12: false }).slice(0, 2));
