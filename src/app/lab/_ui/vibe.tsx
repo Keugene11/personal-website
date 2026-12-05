@@ -21,9 +21,10 @@ const pick = (xs: string[]) => xs[Math.floor(Date.now() / 3.6e6) % xs.length]; /
  * Watcher's line is written for me, not visitors ("reading situational awareness letter 5 with an ai assistant,
  * pages 137-139"). Keep just the gist: first clause, no tools/page numbers/app names, at most 6 words.
  */
-const TRAIL = new Set(["a", "an", "the", "and", "or", "of", "to", "for", "with", "on", "in", "at", "by", "from", "about", "into", "via"]);
+const TRAIL = new Set(["a", "an", "the", "and", "or", "of", "to", "for", "with", "on", "in", "at", "by", "from", "about", "into", "via", "his", "her", "my", "their", "its", "this", "that", "some", "while", "then"]);
 export function gist(line: string): string {
-  let s = line.split(/[,;:(—|]| - /)[0];
+  // first clause, and only the first activity ("reading X and debugging Y" -> "reading X")
+  let s = line.split(/[,;:(—|]| - |\s+(?:and|while|then|plus|&)\s+(?=\w+ing\b)/i)[0];
   s = s
     .replace(/\b(with|using|via|in|through)\s+(an?\s+|the\s+)?(ai|claude|chatgpt|gpt|llm|copilot|cursor|chrome|vs ?code|assistant)\b.*$/i, "")
     .replace(/\b(on\s+)?(pages?|pp?\.?|ch(apter)?\.?|section)\s*\d[\d\s\-–]*.*$/i, "")
