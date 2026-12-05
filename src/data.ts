@@ -95,25 +95,18 @@ export const projects: Project[] = [
     ],
   },
   {
-    name: "Otto",
-    url: "https://cluely-delta.vercel.app",
-    urlLabel: "cluely-delta.vercel.app",
-    github: "https://github.com/Keugene11/cluely",
+    name: "Paper Alpha",
+    url: "https://paper-alpha-ten.vercel.app",
+    urlLabel: "paper-alpha-ten.vercel.app",
+    github: "https://github.com/Keugene11/paper-alpha",
     demoHeight: 560,
-    demos: [
-      // The real assistant, unauthenticated: type a question and the same Claude
-      // model the desktop app uses (Haiku 5.5) answers in the same panel it renders. "Share a window" hands it a
-      // screenshot, which is as close to the real screen-reading as a browser
-      // tab is allowed to get — the iframe carries display-capture for it.
-      { label: "Try Otto", url: "https://cluely-delta.vercel.app/demo" },
-      { label: "Landing", url: "https://cluely-delta.vercel.app" },
-    ],
-    stack: ["Next.js 16", "React 19", "TypeScript", "Electron", "Claude API", "Claude Haiku 5.5", "Neon", "Whisper (transformers.js)", "Tailwind CSS", "electron-builder"],
+    demos: [{ label: "See the funds", url: "https://paper-alpha-ten.vercel.app" }],
+    stack: ["Next.js 16", "React 19", "TypeScript", "Claude Code", "Yahoo Finance", "SEC EDGAR"],
     bullets: [
-      "Always-on-top desktop copilot that sees your screen, answers questions, and does tasks in any app",
-      "Walks you through a task step by step, pointing at the exact button, or clicks it for you",
-      "Checks every step against a fresh screenshot before moving on",
-      "On-device Whisper voice input; Electron shell with the UI served from Vercel",
+      "Twelve $100,000 paper funds opened at the same bell and benchmarked against the S&P 500",
+      "One is run by Claude, who researches the news and writes a thesis, target and stop for every bet; the rest are classic quant strategies like momentum, Magic Formula and 13F clones",
+      "Fills come from real daily price bars, and every order is a git commit, so the track record can't be edited after the fact",
+      "Runs itself every weekday after the close: quant rebalance, written justifications, then Claude's trading session",
     ],
   },
   {
@@ -128,34 +121,6 @@ export const projects: Project[] = [
       "Ebooks you download are picked up automatically, converted to PDF with Calibre, given a cover, and uploaded",
       "Reading progress syncs through a small serverless API, so you pick up on your phone where you left off on your laptop",
       "This demo is stocked with public-domain books and saves your page in your browser",
-    ],
-  },
-  {
-    name: "SoundSense",
-    url: "https://soundsense.vercel.app",
-    urlLabel: "soundsense.vercel.app",
-    github: "https://github.com/Keugene11/SoundSense",
-    demoHeight: 420,
-    demos: [{ label: "Try Demo", url: "https://soundsense.vercel.app" }],
-    stack: ["Next.js 16", "TypeScript", "Claude API", "Claude Haiku 5.5", "Supabase", "Tailwind CSS", "YouTube Data API", "Last.fm API"],
-    bullets: [
-      "Enter a song you love and Claude builds a playlist around it, with the reason for every pick",
-      "Matches mood and energy using Last.fm, TasteDive and ListenBrainz",
-      "Every track is verified on YouTube, so it's real and plays right on the page",
-    ],
-  },
-  {
-    name: "Daily",
-    url: "https://getdaily.live",
-    urlLabel: "getdaily.live",
-    github: "https://github.com/Keugene11/daily",
-    demoHeight: 550,
-    demos: [{ label: "Try Demo", url: "https://getdaily.live" }],
-    stack: ["React", "Vite", "Express", "TypeScript", "Claude API", "Claude Haiku 5.5", "Supabase", "Google Places API"],
-    bullets: [
-      "Turns a city and a budget into a full day plan with real venues, weather and prices",
-      "Calls Google Places, weather, transit and events in parallel, then Claude writes the plan",
-      "Streams the plan as it's written over Server-Sent Events, with an interactive map",
     ],
   },
 ];
@@ -175,8 +140,6 @@ export const taglines: Record<string, string> = {
   Deck: "Run many Claude Code agents in parallel: every project on the left, its agents as tabs on top.",
   FounderTube: "YouTube without the algorithm: 39,000+ videos real people recommended on Hacker News.",
   Bookshelf: "A personal ebook library and reader that remembers your page on every device.",
+  "Paper Alpha": "Twelve paper stock funds, one run by Claude, racing the S&P 500 with every trade on the record.",
   Watcher: "An AI coach that watches your screen all day and tells you how to be more productive.",
-  Otto: "A desktop copilot that sees your screen and clicks through tasks for you.",
-  SoundSense: "Enter a song you love, get a playlist that fits, with the reason for every pick.",
-  Daily: "Turns a city and a budget into a full day plan with real venues.",
 };
