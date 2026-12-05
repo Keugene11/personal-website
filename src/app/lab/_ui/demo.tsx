@@ -21,7 +21,7 @@ export const DEMOS: Record<string, DemoView[]> = {
   ],
   Tarrow: [{ label: "Chat", url: "https://tarrow.vercel.app" }],
   Deck: [{ label: "Deck", deck: true }],
-  Bookshelf: [{ label: "Read", url: "https://bookshelf-demo-ten.vercel.app" }],
+  Bookshelf: [{ label: "My shelf", url: "https://bookshelf-demo-ten.vercel.app" }],
   FounderTube: [{ label: "Watch", url: "https://foundertube-hazel.vercel.app" }],
   "Paper Alpha": [{ label: "Funds", url: "https://paper-alpha-ten.vercel.app" }],
   Otto: [

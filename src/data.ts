@@ -114,13 +114,13 @@ export const projects: Project[] = [
     url: "https://bookshelf-demo-ten.vercel.app",
     urlLabel: "bookshelf-demo-ten.vercel.app",
     demoHeight: 560,
-    demos: [{ label: "Read", url: "https://bookshelf-demo-ten.vercel.app" }],
+    demos: [{ label: "My shelf", url: "https://bookshelf-demo-ten.vercel.app" }],
     stack: ["Python", "pdf.js", "Calibre", "Vercel Functions", "Vercel KV", "Vanilla JS"],
     bullets: [
       "A personal ebook library and PDF reader that remembers your page across every device",
       "Ebooks you download are picked up automatically, converted to PDF with Calibre, given a cover, and uploaded",
       "Reading progress syncs through a small serverless API, so you pick up on your phone where you left off on your laptop",
-      "This demo is stocked with public-domain books and saves your page in your browser",
+      "The demo is my real shelf, live: what I own and how far I am in each, with the books themselves kept private",
     ],
   },
 ];
