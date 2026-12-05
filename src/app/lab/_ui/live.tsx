@@ -50,9 +50,13 @@ export function useLive() {
   useEffect(() => {
     let dead = false;
     const pull = () => fetch(FEED).then((r) => (r.ok ? r.json() : null)).then((d) => { if (!dead && d?.now) setLive(d); }).catch(() => {});
+    // Near-live: poll every 15s while the tab is visible, and right away when it comes back into view.
+    const tick = () => { if (document.visibilityState === "visible") pull(); };
     pull();
-    const id = setInterval(pull, 60_000);
-    return () => { dead = true; clearInterval(id); };
+    const id = setInterval(tick, 15_000);
+    document.addEventListener("visibilitychange", tick);
+    addEventListener("focus", tick);
+    return () => { dead = true; clearInterval(id); document.removeEventListener("visibilitychange", tick); removeEventListener("focus", tick); };
   }, []);
   return live;
 }
