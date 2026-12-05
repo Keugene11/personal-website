@@ -4,12 +4,11 @@ import { useEffect, useState } from "react";
 import "./lab/lab.css";
 import { GlyphSite } from "./lab/_ui/glyph-site";
 import { CleanCard } from "./lab/_ui/contact-kit";
-import { CalTiles } from "./lab/_ui/cal-tiles";
 import { FEEL_DEFAULT, type TorusFeel } from "./lab/_ui/glyph-kit";
 
 /**
- * keugenelee.com: the Glyph design (design lab #7) with the live status + message card from Watcher
- * and the screen-time calendar tiles. Built and picked in /lab/contact and /lab/days (30 Nov 2026).
+ * keugenelee.com: the Glyph design (design lab #7) with the live status + message card from Watcher.
+ * Built and picked in /lab/contact (30 Nov 2026); the screen-time calendar was removed 5 Dec.
  *
  * Torus tuning (1 Dec): ?t=1..10 swaps in one of the feels below and shows a picker bar. Without ?t the site is unchanged.
  */
@@ -33,7 +32,7 @@ export default function Home() {
   const pick = (n: number) => { setT(n); history.replaceState(null, "", `?t=${n}`); };
   return (
     <>
-      <GlyphSite key={t} v={{ contact: (l) => <CleanCard live={l} />, live: (l) => <CalTiles live={l} />, feel: t ? FEELS[t - 1].feel : undefined }} />
+      <GlyphSite key={t} v={{ contact: (l) => <CleanCard live={l} />, live: () => null, feel: t ? FEELS[t - 1].feel : undefined }} />
       {t > 0 && (
         <div className="fixed left-1/2 -translate-x-1/2 z-[300] flex flex-wrap items-center justify-center gap-1 rounded-xl bg-black/85 text-white px-3 py-2 text-[12px] max-w-[calc(100vw-32px)]" style={{ bottom: "calc(16px + env(safe-area-inset-bottom, 0px))", fontFamily: "ui-monospace, monospace" }}>
           {FEELS.map((f, i) => (
