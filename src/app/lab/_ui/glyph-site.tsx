@@ -47,7 +47,7 @@ function Frame({ name, label, note, near, views }: { name: string; label: string
       <div className="flex items-center justify-between gap-3 px-3 py-1.5 text-[11px] border-b border-(--g-acc)/70" style={{ color: AMBER }}>
         <span className="truncate">┌─ {label}</span><span className="opacity-60 hidden sm:inline whitespace-nowrap">{note} ─┐</span>
       </div>
-      <div className={`relative ${fixed ? "aspect-[16/10]" : "h-[58svh] lg:h-[64svh]"}`}>
+      <div className={`relative ${fixed ? "aspect-[16/10] max-h-[85svh]" : "h-[80svh] lg:h-[85svh]"}`}>
         <DemoTabs gate name={name} views={views} boot={near} className="absolute inset-0 bg-white" tabClass="text-neutral-500 hover:bg-black/5 font-mono" activeTabClass="bg-[#0b0a08] text-white font-mono" />
       </div>
     </div>
@@ -62,7 +62,7 @@ function Card({ p, i, open, stat }: { p: LabProject; i: number; open: () => void
   const rec = Boolean(DEMOS[p.name]?.[0]?.video);
   const split = SPLIT[p.name];
   return (
-    <article ref={ref} id={p.name.toLowerCase()} onMouseEnter={() => setRun((r) => r + 1)} className={`group relative border border-(--g-line) hover:border-(--g-acc) transition-colors p-4 sm:p-6 ${live && !split ? "grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] gap-6 lg:gap-8 items-start" : ""}`}>
+    <article ref={ref} id={p.name.toLowerCase()} onMouseEnter={() => setRun((r) => r + 1)} className="group relative border border-(--g-line) hover:border-(--g-acc) transition-colors p-4 sm:p-6">
       <div className="min-w-0">
       <span className="absolute -top-[9px] left-4 bg-(--g-bg) px-2 text-[11px] text-(--g-mut)">[{String(i).padStart(2, "0")}] ~/projects/{p.name.toLowerCase()}</span>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -80,12 +80,17 @@ function Card({ p, i, open, stat }: { p: LabProject; i: number; open: () => void
       </ul>
       <p className="mt-4 text-[11px] text-(--g-mut) leading-relaxed">deps: {p.stack.map((s) => <span key={s} className="mr-2 inline-block whitespace-nowrap text-(--g-dep)">{s.toLowerCase()}</span>)}</p>
       </div>
-      {split ? (
-        <div className="mt-6 grid lg:grid-cols-2 gap-5">
-          {split.map((v) => <Frame key={v.label} name={p.name} views={[v]} near={near} label={`${p.urlLabel} ─ ${v.label.toLowerCase()}`} note={v.note ?? "click in to use"} />)}
+      {/* Demos break out of the 1024px text column to nearly the full window, so the app reads at real size. */}
+      {(split || live) && (
+        <div className="mt-6 relative left-1/2 -translate-x-1/2 w-[calc(100vw-24px)] sm:w-[calc(100vw-48px)] max-w-[1800px]">
+          {split ? (
+            <div className="grid lg:grid-cols-2 gap-4">
+              {split.map((v) => <Frame key={v.label} name={p.name} views={[v]} near={near} label={`${p.urlLabel} ─ ${v.label.toLowerCase()}`} note={v.note ?? "live · just click"} />)}
+            </div>
+          ) : (
+            <Frame name={p.name} near={near} label={`${p.urlLabel} ─ ${rec ? "recording" : "live"}`} note={rec ? "demo data" : "live · just click"} />
+          )}
         </div>
-      ) : live && (
-        <Frame name={p.name} near={near} label={`${p.urlLabel} ─ ${rec ? "recording" : "live"}`} note={rec ? "demo data" : "click in to use"} />
       )}
     </article>
   );

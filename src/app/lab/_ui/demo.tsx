@@ -157,20 +157,35 @@ function BootShimmer() {
   );
 }
 
+/**
+ * True while the page itself is scrolling (and for a beat after). A demo uses it to lay a transparent shield over
+ * its iframe so a wheel gesture that's scrolling *past* the demo keeps scrolling the page instead of getting caught
+ * by the app inside. The moment scrolling stops the shield is gone, so a click goes straight into the app.
+ */
+function usePageScrolling(on: boolean, settle = 220) {
+  const [scrolling, setScrolling] = useState(false);
+  useEffect(() => {
+    if (!on) return;
+    let t = 0;
+    const fire = () => { setScrolling(true); clearTimeout(t); t = window.setTimeout(() => setScrolling(false), settle); };
+    window.addEventListener("scroll", fire, { passive: true });
+    return () => { window.removeEventListener("scroll", fire); clearTimeout(t); };
+  }, [on, settle]);
+  return scrolling;
+}
+
 /** Tabs over an Embed for projects with more than one view. */
 export function DemoTabs({ name, views: given, boot, interactive, vw, className = "", tabClass, activeTabClass, placeholder, gate }: {
   name: string; views?: DemoView[]; boot?: boolean; interactive?: boolean; vw?: number; className?: string; tabClass?: string; activeTabClass?: string; placeholder?: React.ReactNode;
-  /** Page owns the wheel until the visitor clicks in, so scrolling past a demo never gets trapped inside it. */
+  /** Keep the page's scroll from getting trapped in the demo. No click-to-enter: the app is usable straight away. */
   gate?: boolean;
 }) {
   const views = given ?? DEMOS[name] ?? [];
   const [i, setI] = useState(0);
-  const [on, setOn] = useState(false);
+  const scrolling = usePageScrolling(Boolean(gate));
   if (!views.length) return null;
-  // Deck's replica has no click-to-use overlay (it's not an iframe that traps the wheel), so it's live from the start.
-  const live = gate ? (on || Boolean(views[i]?.deck)) && interactive !== false : interactive;
   return (
-    <div className={`flex flex-col min-h-0 ${className}`} onPointerLeave={gate ? () => setOn(false) : undefined}>
+    <div className={`flex flex-col min-h-0 ${className}`}>
       {views.length > 1 && (
         <div className="flex gap-1 p-1.5 overflow-x-auto shrink-0">
           {views.map((v, k) => (
@@ -179,12 +194,8 @@ export function DemoTabs({ name, views: given, boot, interactive, vw, className 
         </div>
       )}
       <div className="relative flex-1 min-h-0">
-        <Embed key={views[i].label} view={views[i]} boot={boot} interactive={live} vw={vw} placeholder={placeholder} />
-        {gate && !on && !views[i].deck && !views[i].video && (
-          <button onClick={() => setOn(true)} className="group absolute inset-0 grid place-items-center bg-transparent hover:bg-black/[0.04] transition-colors" aria-label={`Use ${name} live`}>
-            <span className="rounded-full bg-black/80 text-white px-4 py-2 text-[12px] tracking-wide opacity-0 group-hover:opacity-100 transition-opacity shadow-lg">Click to use {name} live</span>
-          </button>
-        )}
+        <Embed key={views[i].label} view={views[i]} boot={boot} interactive={interactive} vw={vw} placeholder={placeholder} />
+        {gate && scrolling && <div aria-hidden className="absolute inset-0" />}
       </div>
     </div>
   );
