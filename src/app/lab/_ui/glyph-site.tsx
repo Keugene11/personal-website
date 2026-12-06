@@ -80,9 +80,8 @@ function Card({ p, i, open, stat }: { p: LabProject; i: number; open: () => void
       </ul>
       <p className="mt-4 text-[11px] text-(--g-mut) leading-relaxed">deps: {p.stack.map((s) => <span key={s} className="mr-2 inline-block whitespace-nowrap text-(--g-dep)">{s.toLowerCase()}</span>)}</p>
       </div>
-      {/* Demos break out of the 1024px text column to nearly the full window, so the app reads at real size. */}
       {(split || live) && (
-        <div className="mt-6 relative left-1/2 -translate-x-1/2 w-[calc(100vw-24px)] sm:w-[calc(100vw-48px)] max-w-[1800px]">
+        <div className="mt-6">
           {split ? (
             <div className="grid lg:grid-cols-2 gap-4">
               {split.map((v) => <Frame key={v.label} name={p.name} views={[v]} near={near} label={`${p.urlLabel} ─ ${v.label.toLowerCase()}`} note={v.note ?? "live · just click"} />)}
