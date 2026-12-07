@@ -73,7 +73,7 @@ export const projects: Project[] = [
     demos: [{ label: "Watch", url: "https://foundertube-hazel.vercel.app" }],
     stack: ["Python", "DuckDB", "Hugging Face", "Claude", "bge embeddings", "YouTube Data API", "Vanilla JS"],
     bullets: [
-      "YouTube without the algorithm: only videos that real people recommended on Hacker News",
+      "YouTube without the algorithm, inspired by Andrej Karpathy's HackerTube: only videos that real people recommended on Hacker News",
       "Scanned every HN story and comment since 2006 for YouTube links, ranked 39,000+ videos by how many distinct people recommended them",
       "Claude sorts each video into 29 topics; 10 curated feeds are built offline by matching bge embeddings to a plain-English description of each feed",
       "Static site with no backend: For You learns from what you open, entirely in your browser, and every video shows the HN threads that recommended it",
@@ -138,7 +138,7 @@ export const taglines: Record<string, string> = {
   Understudy: "A fully autonomous job applier. It finds roles that fit, answers every question, and submits for you.",
   Tarrow: "An AI assistant that interviews you about your goals, then works toward them with you.",
   Deck: "Run many Claude Code agents in parallel: every project on the left, its agents as tabs on top.",
-  FounderTube: "YouTube without the algorithm: 39,000+ videos real people recommended on Hacker News.",
+  FounderTube: "YouTube without the algorithm, inspired by Andrej Karpathy: 39,000+ videos real people recommended on Hacker News.",
   Bookshelf: "A personal ebook library and reader that remembers your page on every device.",
   "Paper Alpha": "Twelve paper stock funds, one run by Claude, racing the S&P 500 with every trade on the record.",
   Watcher: "An AI coach that watches your screen all day and tells you how to be more productive.",
