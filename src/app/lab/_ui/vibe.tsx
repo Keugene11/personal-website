@@ -23,7 +23,10 @@ const pick = (xs: string[]) => xs[Math.floor(Date.now() / 3.6e6) % xs.length]; /
  */
 const TRAIL = new Set(["a", "an", "the", "and", "or", "of", "to", "for", "with", "on", "in", "at", "by", "from", "about", "into", "via", "his", "her", "my", "their", "its", "this", "that", "some", "while", "then"]);
 const PREP = new Set(["on", "about", "of", "for", "to", "in", "with", "from", "into", "at", "by", "and"]);
+/** Watcher's model sometimes answers with a refusal ("i can't turn this note into a status line…") instead of a line. */
+const META = /^\s*(i|i'm|i'd|i'll|sorry|unfortunately|here's|here is)\b|\b(i can'?t|i cannot|i'?m (not able|unable)|i won'?t|status line|this note|the note|as written)\b/i;
 export function gist(line: string): string {
+  if (META.test(line)) return "";
   // first clause, and only the first activity ("reading X and debugging Y" -> "reading X")
   let s = line.split(/[,;:(—|]| - |\s+(?:and|while|then|plus|&)\s+(?=\w+ing\b)/i)[0];
   s = s
