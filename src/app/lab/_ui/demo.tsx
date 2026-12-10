@@ -183,6 +183,21 @@ export function DemoTabs({ name, views: given, boot, interactive, vw, className 
   const views = given ?? DEMOS[name] ?? [];
   const [i, setI] = useState(0);
   const scrolling = usePageScrolling(Boolean(gate));
+  // The shield is only for a demo that slid under a resting cursor mid-scroll. Once the visitor actually moves the
+  // mouse onto it, the demo owns the wheel: without this, every page-scroll tick re-armed the shield and a cursor
+  // sitting on the demo kept scrolling the page. Moves with zero movement are the browser's synthetic post-scroll
+  // hover updates, not the visitor, so they don't count.
+  const wrap = useRef<HTMLDivElement>(null);
+  const [engaged, setEngaged] = useState(false);
+  useEffect(() => {
+    if (!gate) return;
+    const move = (e: PointerEvent) => {
+      if (!e.movementX && !e.movementY) return;
+      setEngaged(Boolean(wrap.current?.contains(e.target as Node)));
+    };
+    document.addEventListener("pointermove", move, { passive: true });
+    return () => document.removeEventListener("pointermove", move);
+  }, [gate]);
   if (!views.length) return null;
   return (
     <div className={`flex flex-col min-h-0 ${className}`}>
@@ -193,9 +208,9 @@ export function DemoTabs({ name, views: given, boot, interactive, vw, className 
           ))}
         </div>
       )}
-      <div className="relative flex-1 min-h-0">
+      <div ref={wrap} className="relative flex-1 min-h-0">
         <Embed key={views[i].label} view={views[i]} boot={boot} interactive={interactive} vw={vw} placeholder={placeholder} />
-        {gate && scrolling && <div aria-hidden className="absolute inset-0" />}
+        {gate && scrolling && !engaged && <div aria-hidden className="absolute inset-0" />}
       </div>
     </div>
   );
