@@ -12,8 +12,12 @@ import { sessions } from "./status-kit";
 export type VibeKind = "flow" | "build" | "read" | "model" | "grind" | "talk" | "browse" | "play" | "break" | "away" | "off";
 export type Vibe = { kind: VibeKind; head: string; sub: string; on: boolean; dot: string; emoji: string; dur: string | null; start: number | null; game: string | null; subject: string | null };
 
-const GAME_NAMES: Record<string, string> = { cs2: "CS2", csgo: "CS:GO", rdr2: "Red Dead 2", valorant: "Valorant", "valorant-win64-shipping": "Valorant", tft: "TFT", "league of legends": "League", dota2: "Dota 2", minecraft: "Minecraft", fortniteclient: "Fortnite", "fortniteclient-win64-shipping": "Fortnite", r5apex: "Apex", overwatch: "Overwatch", eldenring: "Elden Ring", gta5: "GTA V", chess: "chess" };
-export const gameName = (g: string) => GAME_NAMES[g.toLowerCase()] ?? g;
+const GAME_NAMES: Record<string, string> = { cs2: "CS2", csgo: "CS:GO", rdr2: "Red Dead 2", valorant: "Valorant", "valorant-win64-shipping": "Valorant", tft: "TFT", "league of legends": "League", dota2: "Dota 2", minecraft: "Minecraft", fortniteclient: "Fortnite", "fortniteclient-win64-shipping": "Fortnite", r5apex: "Apex", overwatch: "Overwatch", eldenring: "Elden Ring", gta5: "GTA V", chess: "chess", robloxplayerbeta: "Roblox", robloxplayer: "Roblox", roblox: "Roblox", "riotclientservices": "a Riot game", "league of legends.exe": "League" };
+/** Watcher reports the process name ("RobloxPlayerBeta"); show the game's real name, never the exe. */
+export const gameName = (g: string) => {
+  const k = g.toLowerCase().replace(/\.exe$/, "").trim();
+  return GAME_NAMES[k] ?? GAME_NAMES[k.replace(/(-win64-shipping|playerbeta|player|launcher|client|beta|_x64|64)$/g, "")] ?? k.replace(/(-win64-shipping|playerbeta|beta|_x64)$/g, "");
+};
 
 const MODEL = /\b(model|modeling|modelling|valuation|dcf|10-q|10-k|earnings|balance sheet|income statement|cash flow|comps|s-1)\b/i;
 const pick = (xs: string[]) => xs[Math.floor(Date.now() / 3.6e6) % xs.length]; // changes hourly, stable within the hour
