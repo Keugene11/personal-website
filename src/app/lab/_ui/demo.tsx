@@ -24,6 +24,8 @@ export const DEMOS: Record<string, DemoView[]> = {
   Bookshelf: [{ label: "My shelf", url: "https://bookshelf-demo-ten.vercel.app" }],
   FounderTube: [{ label: "Watch", url: "https://foundertube-hazel.vercel.app" }],
   "Paper Alpha": [{ label: "Funds", url: "https://paper-alpha-ten.vercel.app" }],
+  Gridlock: [{ label: "Play", url: "https://gridlock-nyc.vercel.app" }],
+  Gotham: [{ label: "Explore", url: "https://gotham-nyc.vercel.app" }],
   Otto: [
     { label: "Try Otto", url: "https://cluely-delta.vercel.app/demo" },
     { label: "Landing", url: "https://cluely-delta.vercel.app" },
