@@ -110,6 +110,20 @@ export const projects: Project[] = [
     ],
   },
   {
+    name: "AI Buildout Watchlist",
+    url: "https://salp-watch-public.vercel.app",
+    urlLabel: "salp-watch-public.vercel.app",
+    demoHeight: 560,
+    demos: [{ label: "Live prices", url: "https://salp-watch-public.vercel.app" }],
+    stack: ["Python", "Vercel Functions", "Yahoo Finance", "Vanilla JS"],
+    bullets: [
+      "Live dashboard of the public companies in Situational Awareness LP's latest letter, grouped by theme",
+      "Prices refresh every 15 seconds from a small serverless quote API, across US, Korean, Japanese and German listings",
+      "Day, week, month, YTD and 1-year returns, drawdown from the high, and a 6-month sparkline per stock",
+      "Rebuilds and redeploys itself every market hour from a scheduled task on my PC",
+    ],
+  },
+  {
     name: "Bookshelf",
     url: "https://bookshelf-demo-ten.vercel.app",
     urlLabel: "bookshelf-demo-ten.vercel.app",
@@ -141,5 +155,6 @@ export const taglines: Record<string, string> = {
   FounderTube: "YouTube without the algorithm, inspired by Andrej Karpathy: 39,000+ videos real people recommended on Hacker News.",
   Bookshelf: "A personal ebook library and reader that remembers your page on every device.",
   "Paper Alpha": "Sixteen paper stock funds, four run by Claude, racing the S&P 500 with every trade on the record.",
+  "AI Buildout Watchlist": "Live prices for every public name in Situational Awareness LP's latest letter.",
   Watcher: "An AI coach that watches your screen all day and tells you how to be more productive.",
 };
