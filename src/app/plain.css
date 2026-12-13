@@ -1,0 +1,32 @@
+/* Plain home page. Scoped under .pl so the lab pages are untouched. */
+html, body { background: #fff; }
+.pl { --ink: #1B1B1B; --muted: #666; --link: #1A47C4; --visited: #6B2FA8; --rule: #E2E2E2;
+  background: #fff; color: var(--ink); font-family: var(--font-newsreader), Georgia, serif; font-size: 20px; line-height: 1.6; min-height: 100vh; }
+.pl main { width: min(680px, 100% - 40px); margin: 0 auto; padding: 72px 0 80px; }
+.pl a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.pl a:visited { color: var(--visited); }
+.pl a:hover { text-decoration-thickness: 2px; }
+.pl :focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+.pl h1 { font-size: 34px; font-weight: 600; line-height: 1.15; margin: 0 0 18px; letter-spacing: -.01em; }
+.pl h2 { font-size: 22px; font-weight: 600; margin: 56px 0 8px; }
+.pl p { margin: 0 0 16px; }
+.pl .links { color: var(--muted); }
+.pl .links a { margin-right: 14px; }
+.pl .proj { display: grid; grid-template-columns: 176px 1fr; gap: 22px; padding: 22px 0; border-top: 1px solid var(--rule); }
+.pl .proj:first-of-type { border-top: 0; }
+.pl .proj img { width: 176px; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border: 1px solid var(--rule); display: block; }
+.pl .proj h3 { font-size: 20px; margin: 0 0 4px; font-weight: 600; line-height: 1.3; }
+.pl .proj p { margin: 0 0 6px; font-size: 18px; line-height: 1.5; }
+.pl .proj .fact { color: var(--muted); font-size: 16.5px; }
+.pl details { margin-top: 4px; font-size: 16.5px; color: var(--muted); }
+.pl summary { cursor: pointer; color: var(--link); width: fit-content; }
+.pl details ul { margin: 8px 0 0; padding-left: 1.1em; list-style: disc; }
+.pl details li + li { margin-top: 4px; }
+.pl details .built { margin-top: 8px; font-size: 16.5px; }
+.pl footer { margin-top: 56px; color: var(--muted); font-size: 16px; font-style: italic; }
+@media (max-width: 560px) {
+  .pl { font-size: 18px; }
+  .pl main { padding-top: 44px; }
+  .pl .proj { grid-template-columns: 1fr; gap: 12px; }
+  .pl .proj img { width: 100%; }
+}

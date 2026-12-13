@@ -1,11 +1,17 @@
-import "./site.css";
-import Site from "@/components/site/Site";
+import { Newsreader } from "next/font/google";
+import "./plain.css";
+import Plain from "@/components/plain/Plain";
+
+const newsreader = Newsreader({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-newsreader" });
 
 /**
- * keugenelee.com. Geist redesign (13 Dec 2026) of the Glyph build: same projects,
- * copy, live demos and message flow, presented for a 30-second skim.
- * The Glyph components are still in src/app/lab/_ui.
+ * keugenelee.com. Plain (13 Dec 2026): one serif column, picked from the site-variants lab.
+ * The previous Geist home is still in src/components/site/Site.tsx (swap it back in here to restore).
  */
 export default function Home() {
-  return <Site />;
+  return (
+    <div className={newsreader.variable}>
+      <Plain />
+    </div>
+  );
 }
