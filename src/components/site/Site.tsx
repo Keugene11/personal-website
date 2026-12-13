@@ -110,18 +110,7 @@ function Hero({ v }: { v: Vibe | null }) {
     <section id="top" className="hero">
       <div className="hero-copy">
         <StatusPill v={v} />
-        <h1 className="h1">
-          Keugene Lee
-          <br />
-          <span className="soft">
-            <span className="nw">Software engineer</span>
-            <br />
-            <span className="nw">building AI&#8209;powered</span>
-            <br />
-            products.
-          </span>
-        </h1>
-        <p className="lead">Open for freelance &amp; contract work.</p>
+        <h1 className="h1">Keugene Lee</h1>
         <div className="ctas">
           <a href="#message" className="btn btn-dark btn-lg">Message me</a>
           <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className="btn btn-light btn-lg">
