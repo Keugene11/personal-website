@@ -194,31 +194,53 @@ function Dot({ s, size = 14 }: { s: "working" | "done" | null; size?: number }) 
   return null;
 }
 
-const tab = (id: number, project: string, key?: string): Tab => ({
-  id, project, lines: key ? SCRIPTS[key] : [], shown: 0, seen: false, pvReady: false, t0: id * 3,
+const tab = (id: number, project: string, key?: string, shown = 0): Tab => ({
+  id, project, lines: key ? SCRIPTS[key] : [], shown, seen: false, pvReady: false, t0: id * 3,
 });
 
-const START: [string, string][] = [["storefront", "storefront:fix"], ["storefront", "storefront:dark"], ["trip-planner", "trip-planner"]];
+// The demo opens mid-action: three agents already working, the first one has the broken cart up in the preview.
+const START: [string, string, number][] = [["storefront", "storefront:fix", 4], ["storefront", "storefront:dark", 3], ["trip-planner", "trip-planner", 2]];
+const startTabs = () => START.map(([p, k, n], i) => tab(i + 1, p, k, n));
+const startPvs = (): Record<string, PV> => ({
+  storefront: { url: "localhost:3000/cart", page: "cart-broken" },
+  "trip-planner": { url: "localhost:5173/trip/lisbon", page: "map-drift" },
+});
 
 export default function DeckApp({ height = 560 }: { height?: number }) {
   const nextId = useRef(START.length + 1);
   const make = (project: string, key?: string): Tab => tab(nextId.current++, project, key);
-  const [tabs, setTabs] = useState<Tab[]>(() => START.map(([p, k], i) => tab(i + 1, p, k)));
+  const [tabs, setTabs] = useState<Tab[]>(startTabs);
   const [active, setActive] = useState(1);
   const [query, setQuery] = useState("");
   const [msg, setMsg] = useState("");
   const [phone, setPhone] = useState(false);
-  const [pvs, setPvs] = useState<Record<string, PV>>({});
+  const [pvs, setPvs] = useState<Record<string, PV>>(startPvs);
+  // Only plays while it is actually on screen, and starts over each time it comes into view, so a demo
+  // that was preloaded off-screen opens on the action instead of on a finished transcript.
+  const root = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver((e) => {
+      const v = e.some((x) => x.isIntersecting);
+      setVisible((was) => { if (v && !was) replay(); return v; });
+    });
+    io.observe(el);
+    return () => io.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const activeRef = useRef(active);
   useEffect(() => { activeRef.current = active; }, [active]);
 
   // Every working tab advances on its own clock, so background agents keep going while you watch another.
   useEffect(() => {
+    if (!visible) return;
     const id = setInterval(() => {
       setTabs((ts) => {
         const fx: [string, PV][] = [];
         const next = ts.map((t) => {
-          if (t.shown >= t.lines.length || Math.random() < 0.35) return t;
+          if (t.shown >= t.lines.length || Math.random() < 0.2) return t;
           const line = t.lines[t.shown];
           let pvReady = t.pvReady;
           if (line.fx) { fx.push([t.project, line.fx]); if (t.id !== activeRef.current) pvReady = true; }
@@ -228,9 +250,9 @@ export default function DeckApp({ height = 560 }: { height?: number }) {
         if (fx.length) setPvs((all) => { const o = { ...all }; for (const [p, f] of fx) o[p] = { ...o[p], ...f, page: f.page === "reloaded" ? o[p]?.page : f.page ?? o[p]?.page }; return o; });
         return next;
       });
-    }, 750);
+    }, 600);
     return () => clearInterval(id);
-  }, []);
+  }, [visible]);
 
   const focus = (id: number) => {
     setActive(id);
@@ -257,8 +279,8 @@ export default function DeckApp({ height = 560 }: { height?: number }) {
   };
   const replay = () => {
     nextId.current = START.length + 1;
-    setPvs({});
-    setTabs(START.map(([p, k], i) => tab(i + 1, p, k)));
+    setPvs(startPvs());
+    setTabs(startTabs());
     setActive(1);
   };
 
@@ -274,7 +296,7 @@ export default function DeckApp({ height = 560 }: { height?: number }) {
   const busy = cur ? cur.shown < cur.lines.length : false;
 
   return (
-    <div className="flex flex-col text-[#cccccc] select-none" style={{ height, background: "#1e1e1e", fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
+    <div ref={root} className="flex flex-col text-[#cccccc] select-none" style={{ height, background: "#1e1e1e", fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
       <div className="h-7 flex items-center px-3 text-[11.5px] bg-[#1f1f1f] border-b border-[#2b2b2b] flex-shrink-0">
         <b className="mr-2 text-white">Deck</b>
         <span className="text-[#9d9d9d] truncate">C:\Users\you\projects\{cur?.project ?? ""}</span>

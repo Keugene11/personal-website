@@ -1,5 +1,8 @@
 /* Plain home page. Scoped under .pl so the lab pages are untouched. */
 html, body { background: #fff; }
+/* Locked while the cursor is in an open demo; the gutter stays so nothing shifts sideways. */
+html { scrollbar-gutter: stable; }
+html.pl-lock { overflow: hidden; }
 .pl { --ink: #1B1B1B; --muted: #666; --link: #1A47C4; --visited: #6B2FA8; --rule: #E2E2E2;
   background: #fff; color: var(--ink); font-family: var(--font-newsreader), Georgia, serif; font-size: 20px; line-height: 1.6; min-height: 100vh; }
 .pl main { width: min(680px, 100% - 40px); margin: 0 auto; padding: 72px 0 80px; }
@@ -23,6 +26,19 @@ html, body { background: #fff; }
 .pl details ul { margin: 8px 0 0; padding-left: 1.1em; list-style: disc; }
 .pl details li + li { margin-top: 4px; }
 .pl details .built { margin-top: 8px; font-size: 16.5px; }
+.pl .row { display: flex; gap: 20px; margin-top: 4px; font-size: 16.5px; }
+.pl .tog { font: inherit; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer; display: inline-flex; align-items: baseline; gap: 6px; }
+.pl .tog:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pl .tog .tri { font-size: .7em; display: inline-block; transition: transform .15s; }
+.pl .tog[aria-expanded="true"] .tri { transform: rotate(90deg); }
+.pl .more { font-size: 16.5px; color: var(--muted); }
+.pl .more ul { margin: 8px 0 0; padding-left: 1.1em; list-style: disc; }
+.pl .more li + li { margin-top: 4px; }
+.pl .more .built { margin-top: 8px; font-size: 16.5px; }
+.pl .proj { position: relative; }
+.pl .demo { grid-column: 1 / -1; position: relative; height: min(72vh, 640px); border: 1px solid var(--rule); overflow: hidden; }
+/* Booted but closed: same size, parked off-screen so the app keeps running and opens instantly. */
+.pl .demo.parked { position: absolute; left: -10000px; top: 0; width: 100%; visibility: hidden; pointer-events: none; }
 .pl footer { margin-top: 56px; color: var(--muted); font-size: 16px; font-style: italic; }
 @media (max-width: 560px) {
   .pl { font-size: 18px; }
