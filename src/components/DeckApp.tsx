@@ -222,13 +222,20 @@ export default function DeckApp({ height = 560 }: { height?: number }) {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
+    let was = false;
     const io = new IntersectionObserver((e) => {
       const v = e.some((x) => x.isIntersecting);
-      setVisible((was) => { if (v && !was) replay(); return v; });
+      if (v && !was) {
+        nextId.current = START.length + 1;
+        setPvs(startPvs());
+        setTabs(startTabs());
+        setActive(1);
+      }
+      was = v;
+      setVisible(v);
     });
     io.observe(el);
     return () => io.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const activeRef = useRef(active);
   useEffect(() => { activeRef.current = active; }, [active]);

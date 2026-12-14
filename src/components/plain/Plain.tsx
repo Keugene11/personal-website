@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EMAIL_B64, projects, taglines, type Project } from "@/data";
 import { DemoTabs, DEMOS } from "@/app/lab/_ui/demo";
+import { demo as demoState, params, setDemo, setLocked, slug, useStore } from "./store";
+import Debug from "./Debug";
 
 // Plain (13 Dec 2026): one column, serif, real links, a small screenshot per project.
 // Picked from the site-variants lab (Projects/site-variants, variant 5).
@@ -32,18 +34,19 @@ function Email() {
 // Demos boot in the background after the page has loaded, one every STAGGER ms in page order, so
 // "Try it" just reveals an app that is already running. Hovering or focusing the button boots that
 // one immediately. A booted demo stays mounted (parked off-screen) so opening it never reloads.
+// ?preload=0 turns this off (a cold visit), ?preload=all boots every demo at once.
 const STAGGER = 1200;
-function useBoot(index: number) {
-  const [boot, setBoot] = useState(false);
+function useAutoBoot(name: string, index: number) {
   useEffect(() => {
-    if (boot) return;
+    const mode = params().preload;
+    if (mode === "off") return;
     let t = 0;
-    const start = () => { t = window.setTimeout(() => setBoot(true), 800 + index * STAGGER); };
+    const go = () => { if (!demoState(name).boot) setDemo(name, { boot: true }); };
+    const start = () => { t = window.setTimeout(go, mode === "all" ? 0 : 800 + index * STAGGER); };
     if (document.readyState === "complete") start();
     else window.addEventListener("load", start, { once: true });
     return () => { clearTimeout(t); window.removeEventListener("load", start); };
-  }, [index, boot]);
-  return [boot, () => setBoot(true)] as const;
+  }, [name, index]);
 }
 
 // While the cursor is inside an open demo, the page itself doesn't scroll: a framed app that hits its own
@@ -67,6 +70,10 @@ function lockPage(on: boolean) {
   over = on;
   applyLock();
 }
+if (typeof window !== "undefined") {
+  new MutationObserver(() => setLocked(document.documentElement.classList.contains("pl-lock")))
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+}
 
 function Toggle({ open, onClick, onWarm, children }: { open: boolean; onClick: () => void; onWarm?: () => void; children: React.ReactNode }) {
   return (
@@ -77,16 +84,38 @@ function Toggle({ open, onClick, onWarm, children }: { open: boolean; onClick: (
 }
 
 function Proj({ p, index }: { p: Project; index: number }) {
-  const [demo, setDemo] = useState(false);
+  const { demos } = useStore();
+  const st = demos[p.name] ?? demoState(p.name);
+  const demo = st.open, boot = st.boot;
+  const warm = () => { if (!demoState(p.name).boot) setDemo(p.name, { boot: true }); };
   const [more, setMore] = useState(false);
-  const [boot, warm] = useBoot(index);
+  useAutoBoot(p.name, index);
+  const box = useRef<HTMLDivElement>(null);
   const bullets = KEEP_FIRST.has(p.name) ? p.bullets : p.bullets.slice(1);
   const [fact, ...rest] = bullets;
   const hasDemo = Boolean(DEMOS[p.name]?.length);
+  const local = Boolean(DEMOS[p.name]?.[0] && !DEMOS[p.name][0].url);
   useEffect(() => { if (!demo) lockPage(false); }, [demo]);
+  // ?open=<slug> opens this demo on load and scrolls to it.
+  useEffect(() => {
+    if (params().open === slug(p.name)) {
+      setDemo(p.name, { boot: true, open: true });
+      setTimeout(() => box.current?.scrollIntoView({ block: "center" }), 50);
+    }
+  }, [p.name]);
+  // Ready = the framed app fired load (load doesn't bubble, so listen in the capture phase);
+  // the in-page replicas and recordings are ready as soon as they mount.
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    if (local) { setDemo(p.name, { ready: true }); return; }
+    const on = (e: Event) => { if ((e.target as Element).tagName === "IFRAME") setDemo(p.name, { ready: true }); };
+    el.addEventListener("load", on, true);
+    return () => el.removeEventListener("load", on, true);
+  }, [boot, local, p.name, st.nonce]);
   useEffect(() => () => lockPage(false), []);
   return (
-    <div className="proj">
+    <div className="proj" id={slug(p.name)}>
       <a href={p.url} tabIndex={-1} aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={SHOT[p.name]} alt="" loading="lazy" />
@@ -96,7 +125,7 @@ function Proj({ p, index }: { p: Project; index: number }) {
         <p>{taglines[p.name] ?? p.bullets[0]}</p>
         {fact && <p className="fact">{fact.replace(/\.$/, "")}.</p>}
         <div className="row">
-          {hasDemo && <Toggle open={demo} onClick={() => { warm(); setDemo((o) => !o); }} onWarm={warm}>Try it</Toggle>}
+          {hasDemo && <Toggle open={demo} onClick={() => setDemo(p.name, { boot: true, open: !demo })} onWarm={warm}>Try it</Toggle>}
           <Toggle open={more} onClick={() => setMore((o) => !o)}>More</Toggle>
         </div>
         {more && (
@@ -108,6 +137,7 @@ function Proj({ p, index }: { p: Project; index: number }) {
       </div>
       {hasDemo && (boot || demo) && (
         <div
+          ref={box}
           className={`demo ${demo ? "" : "parked"}`}
           aria-hidden={!demo}
           onPointerEnter={(e) => { if (demo && e.pointerType === "mouse") lockPage(true); }}
@@ -115,6 +145,7 @@ function Proj({ p, index }: { p: Project; index: number }) {
           onPointerLeave={() => lockPage(false)}
         >
           <DemoTabs
+            key={st.nonce}
             gate
             boot
             name={p.name}
@@ -146,6 +177,7 @@ export default function Plain() {
 
         <footer>Last updated December 2026.</footer>
       </main>
+      <Debug />
     </div>
   );
 }
