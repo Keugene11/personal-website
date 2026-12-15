@@ -9,22 +9,27 @@ import WatcherApp from "./watcher-app";
 // long-dead local server (localhost:3101), which made every Understudy demo blank.
 const UBASE = "https://understudy.live";
 
+// Every demo opens in its app's dark theme (his call, 15 Dec 2026). Each app reads ?theme=dark before first paint
+// and keeps it like a toggle. Understudy's signed-in views go through /api/demo/enter, so the param rides inside `next`.
+const dark = (url: string) => url + (url.includes("?") ? "&" : "?") + "theme=dark";
+const uapp = (path: string) => `${UBASE}/api/demo/enter?next=${encodeURIComponent(dark(path))}`;
+
 export type DemoView = { label: string; url?: string; deck?: true; watcher?: true; video?: string; poster?: string; note?: string };
 /** Every project's real, live views. Deck is a desktop app, so it gets its in-page replica. */
 export const DEMOS: Record<string, DemoView[]> = {
   Understudy: [
-    { label: "Applications", url: `${UBASE}/api/demo/enter?next=/applications` },
+    { label: "Applications", url: uapp("/applications") },
     // One application opened: every question the employer asked and what Understudy answered.
-    { label: "Answers", url: `${UBASE}/api/demo/enter?next=/applications/4bfa42d0-4a8a-4c99-898f-52d3e4ab29f2` },
-    { label: "Reach out", url: `${UBASE}/api/demo/enter?next=/posts` },
-    { label: "Landing", url: `${UBASE}/home?guest=1` },
+    { label: "Answers", url: uapp("/applications/4bfa42d0-4a8a-4c99-898f-52d3e4ab29f2") },
+    { label: "Reach out", url: uapp("/posts") },
+    { label: "Landing", url: dark(`${UBASE}/home?guest=1`) },
   ],
-  Tarrow: [{ label: "Chat", url: "https://tarrow.vercel.app" }],
+  Tarrow: [{ label: "Chat", url: dark("https://tarrow.vercel.app") }],
   Deck: [{ label: "Deck", deck: true }],
-  Bookshelf: [{ label: "My shelf", url: "https://bookshelf-demo-ten.vercel.app" }],
-  FounderTube: [{ label: "Watch", url: "https://foundertube-hazel.vercel.app" }],
-  "Paper Alpha": [{ label: "Funds", url: "https://paper-alpha-ten.vercel.app" }],
-  "AI Buildout Watchlist": [{ label: "Live prices", url: "https://salp-watch-public.vercel.app" }],
+  Bookshelf: [{ label: "My shelf", url: dark("https://bookshelf-demo-ten.vercel.app") }],
+  FounderTube: [{ label: "Watch", url: dark("https://foundertube-hazel.vercel.app") }],
+  "Paper Alpha": [{ label: "Funds", url: dark("https://paper-alpha-ten.vercel.app") }],
+  "AI Buildout Watchlist": [{ label: "Live prices", url: dark("https://salp-watch-public.vercel.app") }],
   Otto: [
     { label: "Try Otto", url: "https://cluely-delta.vercel.app/demo" },
     { label: "Landing", url: "https://cluely-delta.vercel.app" },
@@ -42,8 +47,8 @@ export const DEMOS: Record<string, DemoView[]> = {
 /** Projects shown as two screens side by side instead of tabs: the public site and the signed-in app. */
 export const SPLIT: Record<string, DemoView[]> = {
   Understudy: [
-    { label: "Landing", url: `${UBASE}/home?guest=1`, note: "public site" },
-    { label: "App", url: `${UBASE}/api/demo/enter?next=/applications`, note: "demo account · read-only" },
+    { label: "Landing", url: dark(`${UBASE}/home?guest=1`), note: "public site" },
+    { label: "App", url: uapp("/applications"), note: "demo account · read-only" },
   ],
 };
 
@@ -106,7 +111,7 @@ export function Embed({
   const w = size.w / s, h = size.h / s;
 
   return (
-    <div ref={box} className="relative w-full h-full overflow-clip bg-white">
+    <div ref={box} className="relative w-full h-full overflow-clip bg-[#0b0b0b]">
       {blocked ? (
         <div className="absolute inset-0 grid place-items-center bg-neutral-50 p-6 text-center">
           <div className="max-w-xs text-[13px] text-neutral-600 leading-relaxed">
@@ -129,7 +134,7 @@ export function Embed({
             title={view.label}
             allow={ALLOW}
             onLoad={() => { setLoaded(true); onLoad?.(); }}
-            className="absolute left-0 top-0 border-0 bg-white"
+            className="absolute left-0 top-0 border-0 bg-[#0b0b0b]"
             style={{ width: w, height: h, transform: `scale(${s})`, transformOrigin: "0 0", pointerEvents: interactive ? "auto" : "none" }}
           />
         )
@@ -152,7 +157,7 @@ export function Embed({
 function BootShimmer() {
   return (
     <div className="flex flex-col items-center gap-3 text-[12px] text-neutral-400">
-      <div className="w-8 h-8 rounded-full border-2 border-neutral-200 border-t-neutral-500 animate-spin" />
+      <div className="w-8 h-8 rounded-full border-2 border-neutral-700 border-t-neutral-300 animate-spin" />
       booting live app…
     </div>
   );

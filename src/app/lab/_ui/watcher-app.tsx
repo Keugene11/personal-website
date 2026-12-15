@@ -12,10 +12,11 @@ import { FEED, cat, hrs, ago, nyTime, type Live, type ScreenFacts } from "./live
  * screen time and the nightly log. Nothing here is made up; days with no data say so.
  */
 
-const INK = "#16161d", MUT = "#6b6b78", LINE = "#e7e7ee", INDIGO = "#4f46e5";
+// Dark, like the real dashboard's default (his call, 15 Dec 2026: every portfolio demo opens dark).
+const INK = "#ececf1", MUT = "#9a9aa6", LINE = "#2a2a33", INDIGO = "#6366f1", CARD = "#17171d", TRACK = "#24242c", FAINT = "#3b3a6b";
 const CHECK_EVERY = 5 * 60; // Watcher checks the screen every 5 minutes
 
-const focusColor = (f?: number | null) => (f == null ? MUT : f >= 7 ? "#15803d" : f >= 5 ? "#c2410c" : "#dc2626");
+const focusColor = (f?: number | null) => (f == null ? MUT : f >= 7 ? "#4ade80" : f >= 5 ? "#fb923c" : "#f87171");
 const mins = (m?: number) => (m == null ? "—" : hrs(Math.round(m * 60)));
 const dayLabel = (day: string, today: string) => {
   if (day === today) return "Today";
@@ -50,7 +51,7 @@ function useFeed() {
 
 function Card({ title, icon, children, className = "" }: { title: string; icon?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <div className={`rounded-2xl border bg-white p-5 ${className}`} style={{ borderColor: LINE }}>
+    <div className={`rounded-2xl border p-5 ${className}`} style={{ borderColor: LINE, background: CARD }}>
       <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.08em] uppercase" style={{ color: MUT }}>{icon}{title}</p>
       <div className="mt-3">{children}</div>
     </div>
@@ -61,8 +62,8 @@ function Bar({ label, value, max, right, color = INDIGO, faint }: { label: React
   return (
     <div className="flex items-center gap-3 text-[13px]">
       <span className="w-28 truncate" style={{ color: INK }}>{label}</span>
-      <div className="relative flex-1 h-2 rounded-full" style={{ background: "#f0f0f5" }}>
-        {faint != null && <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${(faint / max) * 100}%`, background: "#c7c4f4" }} />}
+      <div className="relative flex-1 h-2 rounded-full" style={{ background: TRACK }}>
+        {faint != null && <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${(faint / max) * 100}%`, background: FAINT }} />}
         <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.max(1.5, (value / max) * 100)}%`, background: color }} />
       </div>
       <span className="w-16 text-right tabular-nums font-mono text-[12px]" style={{ color: MUT }}>{right}</span>
@@ -129,13 +130,13 @@ export default function WatcherApp({ height }: { height?: number }) {
   const span = t0 && t1 > t0 ? t1 - t0 : 0;
 
   return (
-    <div className="relative w-full overflow-y-auto overscroll-contain" style={{ height: height ?? "100%", background: "#f6f6f9", color: INK, fontFamily: "var(--font-dm-sans), Inter, system-ui, sans-serif" }}>
+    <div className="relative w-full overflow-y-auto overscroll-contain" style={{ height: height ?? "100%", background: "#0f0f13", color: INK, fontFamily: "var(--font-dm-sans), Inter, system-ui, sans-serif" }}>
       <div className="px-7 pt-5 pb-8">
         {/* top bar */}
         <div className="flex items-center gap-3">
           <Eye size={20} style={{ color: INDIGO }} />
           <span className="text-[17px] font-bold tracking-tight">watcher</span>
-          <span className="flex items-center gap-1.5 rounded-full border bg-white px-2.5 py-1 text-[12px]" style={{ borderColor: LINE }}>
+          <span className="flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px]" style={{ borderColor: LINE, background: CARD }}>
             <span className={`w-2 h-2 rounded-full ${paused ? "bg-neutral-400" : on ? "bg-green-600 animate-pulse" : "bg-neutral-400"}`} />
             {paused ? "Paused" : on ? "Watching" : n?.online ? "Idle" : n ? "PC off" : "Connecting"}
           </span>
@@ -144,7 +145,7 @@ export default function WatcherApp({ height }: { height?: number }) {
             {n && !on && (n.seen ? `last check ${ago(n.seen)}` : "")}
             {left != null && <> · next check in <span className="font-mono">{Math.floor(left / 60)}:{String(Math.floor(left % 60)).padStart(2, "0")}</span></>}
           </span>
-          <button onClick={() => setPaused((p) => !p)} className="flex items-center gap-1.5 rounded-lg border bg-white px-3 py-1.5 text-[12.5px] hover:bg-neutral-50" style={{ borderColor: LINE }}>
+          <button onClick={() => setPaused((p) => !p)} className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12.5px] hover:brightness-125" style={{ borderColor: LINE, background: CARD }}>
             {paused ? <Play size={13} /> : <Pause size={13} />}{paused ? "Resume" : "Pause"}
           </button>
           <button onClick={checkNow} className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12.5px] text-white hover:opacity-90" style={{ background: INDIGO }}>
@@ -161,7 +162,7 @@ export default function WatcherApp({ height }: { height?: number }) {
         {live && (
           <>
             {/* now: the last thing Claude saw */}
-            <div className="mt-4 flex items-start gap-3 rounded-2xl border bg-white px-5 py-3.5" style={{ borderColor: on ? "#c7c4f4" : LINE }}>
+            <div className="mt-4 flex items-start gap-3 rounded-2xl border px-5 py-3.5" style={{ borderColor: on ? FAINT : LINE, background: CARD }}>
               <Monitor size={16} className="mt-0.5 shrink-0" style={{ color: on ? INDIGO : MUT }} />
               <div className="min-w-0">
                 <p className="text-[14px] leading-snug">{on && n?.line ? n.line : on ? `${cat(n!.category ?? "other").label} right now` : n?.online ? "At the PC, but idle" : "PC is off right now"}</p>
@@ -176,7 +177,7 @@ export default function WatcherApp({ height }: { height?: number }) {
             {/* day tabs */}
             <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
               {days.map((d) => (
-                <button key={d.day} onClick={() => setSel(d.day)} className="shrink-0 rounded-xl border px-3 py-2 text-left transition-colors" style={{ borderColor: d.day === day ? INDIGO : LINE, background: d.day === day ? "#eef0ff" : "white" }}>
+                <button key={d.day} onClick={() => setSel(d.day)} className="shrink-0 rounded-xl border px-3 py-2 text-left transition-colors" style={{ borderColor: d.day === day ? INDIGO : LINE, background: d.day === day ? "#1e1f3a" : CARD }}>
                   <p className="text-[12.5px] font-semibold">{dayLabel(d.day, today)}</p>
                   <p className="flex items-center gap-1 text-[11px]" style={{ color: MUT }}>
                     <span className="w-1.5 h-1.5 rounded-full" style={{ background: focusColor(d.facts?.avg_focus) }} />
@@ -207,7 +208,7 @@ export default function WatcherApp({ height }: { height?: number }) {
 
             <div className="mt-5 grid grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] gap-4 items-start">
               <div className="space-y-4 min-w-0">
-                <Card title="Daily log" icon={<Sparkles size={12} style={{ color: INDIGO }} />} className="border-[#c7c4f4]">
+                <Card title="Daily log" icon={<Sparkles size={12} style={{ color: INDIGO }} />} className="border-[#3b3a6b]">
                   {log ? (
                     <ol className="space-y-2.5">
                       {log.bullets.map((b, i) => (
@@ -224,16 +225,16 @@ export default function WatcherApp({ height }: { height?: number }) {
                   )}
                   {f && (
                     <div className="mt-4 grid grid-cols-2 gap-3">
-                      <div className="rounded-xl px-4 py-3" style={{ background: "#fdecec" }}>
-                        <p className="text-[10.5px] font-semibold tracking-[0.08em] uppercase text-red-700">What cost time</p>
+                      <div className="rounded-xl px-4 py-3" style={{ background: "#2a1517" }}>
+                        <p className="text-[10.5px] font-semibold tracking-[0.08em] uppercase text-red-400">What cost time</p>
                         <ul className="mt-1.5 space-y-1 text-[12.5px] leading-snug">
                           {f.switches_per_hour != null && <li>{f.switches_per_hour} app switches an hour</li>}
                           {f.personal_min != null && f.personal_min > 0 && <li>{mins(f.personal_min)} on personal stuff</li>}
                           {f.active_min != null && f.work_min != null && <li>{mins(Math.max(0, f.active_min - f.work_min))} at the PC that wasn&apos;t work</li>}
                         </ul>
                       </div>
-                      <div className="rounded-xl px-4 py-3" style={{ background: "#e8f5ec" }}>
-                        <p className="text-[10.5px] font-semibold tracking-[0.08em] uppercase text-green-700">What went well</p>
+                      <div className="rounded-xl px-4 py-3" style={{ background: "#12261a" }}>
+                        <p className="text-[10.5px] font-semibold tracking-[0.08em] uppercase text-green-400">What went well</p>
                         <ul className="mt-1.5 space-y-1 text-[12.5px] leading-snug">
                           {f.longest_block?.min ? <li>Longest focused block: {mins(f.longest_block.min)}{f.longest_block.category ? ` of ${cat(f.longest_block.category).label}` : ""}</li> : null}
                           {f.deep_min != null && <li>{mins(f.deep_min)} of deep work</li>}
@@ -258,7 +259,7 @@ export default function WatcherApp({ height }: { height?: number }) {
               <div className="space-y-4 min-w-0">
                 {isToday && span > 0 && (
                   <Card title="Through the day">
-                    <div className="relative h-14 rounded-md overflow-hidden" style={{ background: "#f0f0f5" }}>
+                    <div className="relative h-14 rounded-md overflow-hidden" style={{ background: TRACK }}>
                       {tl.map((b) => (
                         <div key={b.s} title={`${nyTime(b.s)}–${nyTime(b.e)} · ${cat(b.c).label}`} className="absolute inset-y-0" style={{ left: `${((b.s - t0!) / span) * 100}%`, width: `${Math.max(0.4, ((b.e - b.s) / span) * 100)}%`, background: cat(b.c).color === "var(--g-acc)" ? INDIGO : cat(b.c).color }} />
                       ))}
@@ -270,10 +271,10 @@ export default function WatcherApp({ height }: { height?: number }) {
                 <Card title="Last 7 days">
                   <div className="space-y-2">
                     {weekRows.map((d) => (
-                      <button key={d.day} onClick={() => setSel(d.day)} className="block w-full rounded-md px-1 -mx-1 hover:bg-neutral-50" style={{ background: d.day === day ? "#f3f3f8" : undefined }}>
+                      <button key={d.day} onClick={() => setSel(d.day)} className="block w-full rounded-md px-1 -mx-1 hover:bg-white/5" style={{ background: d.day === day ? "#1e1f3a" : undefined }}>
                         <Bar
                           label={<span className={d.day === day ? "font-semibold" : ""}>{new Date(d.day + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })}</span>}
-                          value={d.facts?.deep_min ?? 0} faint={factsOf(d)?.active_min ?? 0} max={weekMax} color="#15803d" right={mins(factsOf(d)?.active_min)}
+                          value={d.facts?.deep_min ?? 0} faint={factsOf(d)?.active_min ?? 0} max={weekMax} color="#3fb950" right={mins(factsOf(d)?.active_min)}
                         />
                       </button>
                     ))}
@@ -295,7 +296,7 @@ export default function WatcherApp({ height }: { height?: number }) {
       </div>
 
       {toast && (
-        <div className="sticky bottom-4 mx-auto w-fit max-w-[80%] rounded-xl px-4 py-2.5 text-[13px] text-white shadow-lg" style={{ background: "#1f1f2b" }}>{toast}</div>
+        <div className="sticky bottom-4 mx-auto w-fit max-w-[80%] rounded-xl px-4 py-2.5 text-[13px] text-white shadow-lg" style={{ background: "#2a2a36" }}>{toast}</div>
       )}
     </div>
   );
