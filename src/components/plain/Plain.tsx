@@ -13,6 +13,7 @@ const SHOT: Record<string, string> = {
   Understudy: "/shots/understudy.jpg",
   Tarrow: "/shots/tarrow.jpg",
   Deck: "/shots/deck.jpg",
+  Hearth: "/shots/hearth.jpg",
   FounderTube: "/shots/foundertube.jpg",
   Watcher: "/shots/watcher-poster.jpg",
   "Paper Alpha": "/shots/paperalpha.jpg",

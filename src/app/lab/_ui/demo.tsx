@@ -14,7 +14,7 @@ const UBASE = "https://understudy.live";
 const dark = (url: string) => url + (url.includes("?") ? "&" : "?") + "theme=dark";
 const uapp = (path: string) => `${UBASE}/api/demo/enter?next=${encodeURIComponent(dark(path))}`;
 
-export type DemoView = { label: string; url?: string; deck?: true; watcher?: true; video?: string; poster?: string; note?: string };
+export type DemoView = { label: string; url?: string; deck?: true; watcher?: true; video?: string; image?: string; poster?: string; note?: string };
 /** Every project's real, live views. Deck is a desktop app, so it gets its in-page replica. */
 export const DEMOS: Record<string, DemoView[]> = {
   Understudy: [
@@ -40,6 +40,11 @@ export const DEMOS: Record<string, DemoView[]> = {
   Watcher: [
     { label: "Live on me", watcher: true },
     { label: "Recording", video: "/watcher-demo.mp4", poster: "/watcher-poster.jpg" },
+  ],
+  // Hearth runs on one person's Claude plan, so it can't be hosted for visitors: these are real sessions from it.
+  Hearth: [
+    { label: "Code", image: "/shots/hearth-code.jpg" },
+    { label: "Chat", image: "/shots/hearth-chat.jpg" },
   ],
   Daily: [{ label: "Plan a day", url: "https://getdaily.live" }],
 };
@@ -104,7 +109,7 @@ export function Embed({
   }, []);
   const [blocked, setBlocked] = useState(false);
   useEffect(() => { setBlocked(blockedHere(view.url)); }, [view.url]);
-  const local = Boolean(view.deck || view.watcher || view.video);
+  const local = Boolean(view.deck || view.watcher || view.video || view.image);
   // Everything, Deck's replica included, lays out at a desktop width and scales down to the box,
   // so a small card shows the real desktop layout instead of a cramped reflow.
   const s = size.w ? Math.min(1, size.w / vw) : 1;
@@ -122,6 +127,9 @@ export function Embed({
         </div>
       ) : view.video ? (
         boot && <video src={view.video} poster={view.poster} autoPlay muted loop playsInline className="absolute inset-0 w-full h-full object-contain bg-white" />
+      ) : view.image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        boot && <img src={view.image} alt={view.label} className="absolute inset-0 bg-[#1f1e1d]" style={{ width: "100%", height: "100%", aspectRatio: "auto", border: 0, objectFit: "contain", objectPosition: "center" }} />
       ) : view.watcher ? (
         boot && size.h > 0 && <div style={{ width: w, height: h, transform: `scale(${s})`, transformOrigin: "0 0", pointerEvents: interactive ? "auto" : "none" }}><WatcherApp height={h} /></div>
       ) : view.deck ? (

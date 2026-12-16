@@ -65,6 +65,19 @@ export const projects: Project[] = [
     ],
   },
   {
+    name: "Hearth",
+    url: "/shots/hearth-code.jpg",
+    urlLabel: "screenshots",
+    stack: ["Node.js", "Claude Code CLI", "Server-sent events", "Git worktrees", "Playwright", "Vanilla JS"],
+    bullets: [
+      "My own Claude and Claude Code in one web app, running on my Claude plan instead of an API key",
+      "Every Code session gets a workbench: a live git diff, the app's dev server booted in a preview, and a tester agent that clicks through it in headless Chrome",
+      "Agents can work in isolated git worktrees, so several build at once and you apply or discard each one",
+      "Crews: a lead agent splits the job, workers build in parallel and talk on a shared board, and Hearth merges their branches into one preview",
+      "Chat runs with about 1k tokens of overhead per turn instead of Claude Code's ~37k",
+    ],
+  },
+  {
     name: "FounderTube",
     url: "https://foundertube-hazel.vercel.app",
     urlLabel: "foundertube-hazel.vercel.app",
@@ -151,6 +164,7 @@ export const skills = [
 export const taglines: Record<string, string> = {
   Understudy: "A fully autonomous job applier. It finds roles that fit, answers every question, and submits for you.",
   Tarrow: "An AI assistant that interviews you about your goals, then works toward them with you.",
+  Hearth: "My own Claude and Claude Code, rebuilt from scratch as a web app that runs on my Claude plan.",
   Deck: "Run many Claude Code agents in parallel: every project on the left, its agents as tabs on top.",
   FounderTube: "YouTube without the algorithm, inspired by Andrej Karpathy: 39,000+ videos real people recommended on Hacker News.",
   Bookshelf: "A personal ebook library and reader that remembers your page on every device.",
