@@ -41,11 +41,9 @@ export const DEMOS: Record<string, DemoView[]> = {
     { label: "Live on me", watcher: true },
     { label: "Recording", video: "/watcher-demo.mp4", poster: "/watcher-poster.jpg" },
   ],
-  // Hearth runs on one person's Claude plan, so it can't be hosted for visitors: these are real sessions from it.
-  Hearth: [
-    { label: "Code", image: "/shots/hearth-code.jpg" },
-    { label: "Chat", image: "/shots/hearth-chat.jpg" },
-  ],
+  // Hearth runs on one person's Claude plan, so visitors get its real frontend on a fake in-page backend that
+  // replays recorded sessions (built by hearth/tools/demo/build.mjs).
+  Hearth: [{ label: "Hearth", url: "/hearth-demo/index.html" }],
   Daily: [{ label: "Plan a day", url: "https://getdaily.live" }],
 };
 

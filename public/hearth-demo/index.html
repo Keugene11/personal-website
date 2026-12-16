@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&display=swap">
+<title>Hearth</title>
+<link rel="icon" href="./mark.svg">
+<script>document.documentElement.dataset.theme = localStorage.theme || "dark";</script>
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside id="side">
+    <div class="mark"><svg class="logo" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l1.6 6.2L20 6l-4.4 4.8L22 12l-6.4 1.2L20 18l-6.4-2.2L12 22l-1.6-6.2L4 18l4.4-4.8L2 12l6.4-1.2L4 6l6.4 2.2z"/></svg>Hearth<button class="iconbtn sideclose" id="sideClose" title="Close sidebar (Ctrl+B)" aria-label="Close sidebar"><i data-lucide="panel-left-close"></i></button></div>
+    <div class="seg" role="tablist">
+      <button role="tab" data-mode="chat" class="on"><i data-lucide="message-circle"></i>Chat</button>
+      <button role="tab" data-mode="code"><i data-lucide="terminal"></i>Code</button>
+    </div>
+    <button class="new" id="newBtn"><span class="p"><i data-lucide="plus"></i></span><span id="newLbl">New chat</span></button>
+    <div class="lbl">Recents</div>
+    <nav class="list" id="list"></nav>
+    <div class="foot">
+      <div class="usage" id="usage" title="Your claude.ai plan usage, as last reported by Claude Code"></div>
+      <div class="footrow"><button class="iconbtn wide" id="settingsBtn"><i data-lucide="settings-2"></i>Settings</button><button class="iconbtn" id="themeBtn" aria-label="Switch light or dark" title="Switch light or dark"></button></div>
+    </div>
+  </aside>
+
+  <main>
+    <header class="bar">
+      <button class="iconbtn menu" id="menuBtn" title="Sidebar (Ctrl+B)" aria-label="Toggle sidebar"><i data-lucide="panel-left"></i></button>
+      <div class="t" id="title"></div>
+      <div class="ctl" id="ctl"></div>
+    </header>
+    <div class="scroll" id="scroll">
+      <div class="thread" id="thread"></div>
+    </div>
+    <div class="crewview" id="crewView" hidden></div>
+    <div class="now" id="now" hidden></div>
+    <div class="composer-wrap" id="composerWrap">
+      <div class="composer" id="composer">
+        <div class="targets" id="targets" hidden></div>
+        <div class="thumbs" id="thumbs"></div>
+        <textarea id="input" rows="1" placeholder="How can I help you today?"></textarea>
+        <div class="crow">
+          <div class="tools">
+            <label class="tool" title="Attach images"><i data-lucide="paperclip"></i><input type="file" id="file" accept="image/*" multiple hidden></label>
+            <span class="hint" id="hint"></span>
+          </div>
+          <div class="right">
+            <select id="model" class="model" aria-label="Model">
+              <option value="opus">Opus 5.5</option>
+              <option value="sonnet">Sonnet 5.5</option>
+              <option value="haiku">Haiku 5.5</option>
+              <option value="fable">Fable 5.2</option>
+            </select>
+            <button class="send" id="send" aria-label="Send"><i data-lucide="arrow-up"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="disc">Runs on your Claude plan through Claude Code. Nothing is billed to an API key.</div>
+    </div>
+  </main>
+
+  <section class="bench" id="bench" hidden>
+    <div class="bench-top">
+      <div class="tabs" role="tablist">
+        <button data-tab="preview" class="on"><i data-lucide="monitor-play"></i>Preview</button>
+        <button data-tab="live"><i data-lucide="clapperboard"></i>Live</button>
+        <button data-tab="changes"><i data-lucide="file-diff"></i>Changes<b id="chgCount"></b></button>
+        <button data-tab="tests"><i data-lucide="flask-conical"></i>Tests<b id="testBadge"></b></button>
+      </div>
+      <select class="chip" id="benchTarget" aria-label="Which agent's copy" hidden></select>
+      <button class="iconbtn" id="benchClose" aria-label="Hide workbench" title="Hide workbench"><i data-lucide="panel-right-close"></i></button>
+    </div>
+    <div class="pane" id="pane"></div>
+  </section>
+</div>
+<button class="benchtoggle" id="benchOpen" hidden title="Show workbench"><i data-lucide="panel-right-open"></i><span>Preview &amp; test</span></button>
+<dialog id="lightbox"><img alt=""><p></p></dialog>
+
+<dialog id="settings">
+  <form method="dialog" class="sheet">
+    <h2>Settings</h2>
+    <label class="field"><span>Your Claude's personality <small>Used in Chat. Code uses your normal Claude Code setup (CLAUDE.md, skills, MCP).</small></span>
+      <textarea name="persona" rows="6"></textarea></label>
+    <label class="check"><input type="checkbox" name="aboutMe"> <span>Give Chat my about-me files <small>~/.claude/about-me, so it knows your life and goals</small></span></label>
+    <label class="check"><input type="checkbox" name="web"> <span>Web search in new chats</span></label>
+    <div class="row3">
+      <label class="field"><span>Chat model</span><select name="chatModel"><option value="opus">Opus 5.5</option><option value="sonnet">Sonnet 5.5</option><option value="haiku">Haiku 5.5</option><option value="fable">Fable 5.2</option></select></label>
+      <label class="field"><span>Code model</span><select name="codeModel"><option value="opus">Opus 5.5</option><option value="sonnet">Sonnet 5.5</option><option value="haiku">Haiku 5.5</option><option value="fable">Fable 5.2</option></select></label>
+      <label class="field"><span>Effort</span><select name="effort"><option>low</option><option>medium</option><option>high</option><option>xhigh</option><option>max</option></select></label>
+    </div>
+    <div class="row3">
+      <label class="field"><span>Crew lead model</span><select name="leadModel"><option value="opus">Opus 5.5</option><option value="sonnet">Sonnet 5.5</option><option value="haiku">Haiku 5.5</option><option value="fable">Fable 5.2</option></select></label>
+      <label class="field"><span>Tester model</span><select name="testModel"><option value="opus">Opus 5.5</option><option value="sonnet">Sonnet 5.5</option><option value="haiku">Haiku 5.5</option><option value="fable">Fable 5.2</option></select></label>
+    </div>
+    <label class="field"><span>Default permissions in Code</span><select name="permission">
+      <option value="bypassPermissions">Auto: run anything</option>
+      <option value="acceptEdits">Edits only: no shell commands</option>
+      <option value="plan">Plan: read and propose, change nothing</option>
+    </select></label>
+    <div class="actions"><button value="cancel" class="btn ghost">Cancel</button><button value="save" class="btn">Save</button></div>
+  </form>
+</dialog>
+
+<script src="./fixtures.js"></script>
+<script src="./shim.js"></script>
+<script src="./vendor/lucide.js"></script>
+<script type="module" src="./app.js"></script>
+<script type="module" src="./resize.js"></script>
+</body>
+</html>

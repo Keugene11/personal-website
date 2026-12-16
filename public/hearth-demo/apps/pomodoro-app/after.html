@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomodoro</title>
+<style>
+  :root {
+    --bg: #0e0f12;
+    --panel: #16181d;
+    --line: #262a32;
+    --text: #e8eaed;
+    --muted: #8b919c;
+    --focus: #ff6b57;
+    --break: #4fd1a5;
+    --accent: var(--focus);
+  }
+  body.break { --accent: var(--break); }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: grid;
+    place-items: center;
+  }
+  main {
+    width: min(360px, 92vw);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 28px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+  .modes {
+    display: flex; gap: 4px; padding: 4px;
+    background: var(--bg); border-radius: 999px; border: 1px solid var(--line);
+  }
+  .modes button {
+    border: 0; background: none; color: var(--muted);
+    font: inherit; font-size: 13px; padding: 6px 16px; border-radius: 999px; cursor: pointer;
+  }
+  .modes button.on { background: var(--line); color: var(--text); }
+  .ring { position: relative; width: 260px; height: 260px; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 10; }
+  .track { stroke: var(--line); }
+  .bar {
+    stroke: var(--accent); stroke-linecap: round;
+    transition: stroke-dashoffset .25s linear, stroke .3s;
+  }
+  .readout {
+    position: absolute; inset: 0; display: grid; place-content: center; text-align: center;
+  }
+  .time { font-size: 56px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+  .label { margin-top: 2px; font-size: 13px; color: var(--muted); }
+  .controls { display: flex; gap: 10px; width: 100%; }
+  .controls button {
+    flex: 1; height: 46px; border-radius: 14px; font: inherit; font-weight: 500; cursor: pointer;
+    border: 1px solid var(--line); background: var(--bg); color: var(--text);
+  }
+  .controls button:hover { border-color: var(--muted); }
+  .controls #toggle { flex: 2; background: var(--accent); border-color: var(--accent); color: #0e0f12; font-weight: 600; }
+  .controls #toggle:hover { filter: brightness(1.08); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .count { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .count b { color: var(--text); font-size: 15px; }
+  .dots { display: flex; gap: 4px; }
+  .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+  .dots i.f { background: var(--focus); }
+</style>
+</head>
+<body>
+<main>
+  <div class="modes" role="tablist">
+    <button id="m-focus" class="on">Focus 25</button>
+    <button id="m-break">Break 5</button>
+  </div>
+
+  <div class="ring">
+    <svg viewBox="0 0 100 100">
+      <circle class="track" cx="50" cy="50" r="45"/>
+      <circle class="bar" id="bar" cx="50" cy="50" r="45"/>
+    </svg>
+    <div class="readout">
+      <div class="time" id="time">25:00</div>
+      <div class="label" id="label">Focus</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="reset">Reset</button>
+    <button id="toggle">Start</button>
+  </div>
+
+  <div class="count">
+    <span><b id="n">0</b> sessions today</span>
+    <span class="dots" id="dots"></span>
+  </div>
+</main>
+
+<script>
+const DUR = { focus: 25 * 60, break: 5 * 60 };
+const C = 2 * Math.PI * 45;
+const $ = id => document.getElementById(id);
+const bar = $('bar');
+bar.style.strokeDasharray = C;
+
+let mode = 'focus';
+let remaining = DUR.focus;   // seconds left while paused
+let endAt = null;            // timestamp while running
+let tick = null;
+
+const today = () => new Date().toLocaleDateString('en-CA');
+function getCount() {
+  try { const d = JSON.parse(localStorage.pomo || '{}'); return d.day === today() ? d.n : 0; }
+  catch { return 0; }
+}
+function addCount() {
+  localStorage.pomo = JSON.stringify({ day: today(), n: getCount() + 1 });
+}
+
+function left() { return endAt ? Math.max(0, (endAt - Date.now()) / 1000) : remaining; }
+
+function render() {
+  const s = left();
+  const whole = Math.ceil(s);
+  const t = `${String(Math.floor(whole / 60)).padStart(2, '0')}:${String(whole % 60).padStart(2, '0')}`;
+  $('time').textContent = t;
+  $('label').textContent = mode === 'focus' ? 'Focus' : 'Break';
+  bar.style.strokeDashoffset = C * (1 - s / DUR[mode]);   // ring drains as time runs out
+  $('toggle').textContent = endAt ? 'Pause' : (s < DUR[mode] ? 'Resume' : 'Start');
+  document.body.classList.toggle('break', mode === 'break');
+  $('m-focus').classList.toggle('on', mode === 'focus');
+  $('m-break').classList.toggle('on', mode === 'break');
+  const n = getCount();
+  $('n').textContent = n;
+  $('dots').innerHTML = Array.from({ length: Math.min(n, 8) }, () => '<i class="f"></i>').join('');
+  document.title = endAt ? `${t} · ${mode}` : 'Pomodoro';
+}
+
+function stop() { clearInterval(tick); tick = null; endAt = null; }
+
+function setMode(m) {
+  stop(); mode = m; remaining = DUR[m]; render();
+}
+
+function start() {
+  endAt = Date.now() + remaining * 1000;
+  tick = setInterval(() => {
+    if (left() <= 0) return finish();
+    render();
+  }, 200);
+  render();
+}
+
+function pause() { remaining = left(); stop(); render(); }
+
+function finish() {
+  if (mode === 'focus') addCount();
+  beep();
+  setMode(mode === 'focus' ? 'break' : 'focus');   // next phase waits for Start
+}
+
+function beep() {
+  try {
+    const a = new AudioContext(), o = a.createOscillator(), g = a.createGain();
+    o.connect(g); g.connect(a.destination);
+    o.frequency.value = 660; g.gain.setValueAtTime(.15, a.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .6);
+    o.start(); o.stop(a.currentTime + .6);
+  } catch {}
+}
+
+$('toggle').onclick = () => endAt ? pause() : start();
+$('reset').onclick = () => setMode(mode);
+$('m-focus').onclick = () => setMode('focus');
+$('m-break').onclick = () => setMode('break');
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); $('toggle').click(); }
+});
+
+render();
+</script>
+</body>
+</html>

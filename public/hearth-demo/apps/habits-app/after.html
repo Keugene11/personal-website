@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habits</title>
+<style>
+  :root {
+    --bg: #0f1012;
+    --surface: #17181b;
+    --line: #26282d;
+    --text: #e8e9ec;
+    --muted: #8b8f98;
+    --accent: #5eb88a;
+    --accent-ink: #08140e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+    min-height: 100vh;
+  }
+  main { max-width: 560px; margin: 0 auto; padding: 48px 20px 80px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 24px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+  .date { color: var(--muted); font-size: 13px; }
+
+  form { display: flex; gap: 8px; margin-bottom: 20px; }
+  input[type=text] {
+    flex: 1; min-width: 0;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+    color: var(--text); font: inherit; padding: 10px 12px; outline: none;
+  }
+  input[type=text]:focus { border-color: var(--accent); }
+  input::placeholder { color: var(--muted); }
+  button { font: inherit; cursor: pointer; }
+  .add {
+    background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 8px;
+    padding: 0 16px; font-weight: 600;
+  }
+  .add:hover { filter: brightness(1.08); }
+
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .habit {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 14px 12px;
+  }
+  .top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+  .streak { color: var(--muted); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .streak b { color: var(--text); font-weight: 600; }
+  .streak.hot b { color: var(--accent); }
+  .del {
+    background: none; border: 0; color: var(--muted); padding: 2px 6px; border-radius: 6px;
+    font-size: 18px; line-height: 1; opacity: 0;
+  }
+  .habit:hover .del, .del:focus-visible { opacity: 1; }
+  .del:hover { color: #e5736f; }
+  @media (hover: none) { .del { opacity: 1; } }
+
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .day {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    background: none; border: 0; padding: 0; color: var(--muted); font-size: 11px;
+  }
+  .box {
+    width: 100%; height: 34px; border-radius: 7px;
+    background: transparent; border: 1px solid var(--line);
+    display: grid; place-items: center; color: var(--accent-ink); font-weight: 700;
+    transition: background .12s, border-color .12s;
+  }
+  .day:hover .box { border-color: var(--muted); }
+  .day.done .box { background: var(--accent); border-color: var(--accent); }
+  .day.today { color: var(--text); }
+  .day.today .box { border-color: var(--muted); }
+  .day.today.done .box { border-color: var(--accent); }
+  .day:focus-visible { outline: none; }
+  .day:focus-visible .box { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .empty { color: var(--muted); text-align: center; padding: 40px 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Habits</h1>
+    <span class="date" id="date"></span>
+  </header>
+  <form id="form">
+    <input type="text" id="input" placeholder="New habit, e.g. Read 20 pages" maxlength="60" autocomplete="off" aria-label="New habit">
+    <button class="add" type="submit">Add</button>
+  </form>
+  <ul id="list"></ul>
+  <p class="empty" id="empty" hidden>No habits yet. Add one above.</p>
+</main>
+
+<script>
+const KEY = 'habits.v1';
+const $ = id => document.getElementById(id);
+
+// local-time date key, YYYY-MM-DD
+const keyOf = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const daysAgo = n => { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate() - n); return d; };
+
+let habits = [];
+try { habits = JSON.parse(localStorage.getItem(KEY)) || []; } catch { habits = []; }
+const save = () => localStorage.setItem(KEY, JSON.stringify(habits));
+
+function streak(h) {
+  // consecutive done days ending today; if today isn't done yet, count from yesterday
+  const done = new Set(h.done);
+  let i = done.has(keyOf(daysAgo(0))) ? 0 : 1, n = 0;
+  while (done.has(keyOf(daysAgo(i)))) { n++; i++; }
+  return n;
+}
+
+function render() {
+  $('date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+  const list = $('list');
+  list.textContent = '';
+  $('empty').hidden = habits.length > 0;
+
+  for (const h of habits) {
+    const li = document.createElement('li');
+    li.className = 'habit';
+    li.dataset.id = h.id;
+
+    const s = streak(h);
+    const top = document.createElement('div');
+    top.className = 'top';
+    const name = document.createElement('span');
+    name.className = 'name';
+    name.textContent = h.name;
+    const st = document.createElement('span');
+    st.className = 'streak' + (s >= 3 ? ' hot' : '');
+    const b = document.createElement('b');
+    b.textContent = s;
+    st.append(b, ' day streak');
+    const del = document.createElement('button');
+    del.className = 'del';
+    del.dataset.action = 'del';
+    del.title = 'Delete habit';
+    del.setAttribute('aria-label', 'Delete ' + h.name);
+    del.textContent = '×';
+    top.append(name, st, del);
+
+    const days = document.createElement('div');
+    days.className = 'days';
+    const done = new Set(h.done);
+    for (let i = 6; i >= 0; i--) {
+      const d = daysAgo(i), k = keyOf(d);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'day' + (done.has(k) ? ' done' : '') + (i === 0 ? ' today' : '');
+      btn.dataset.action = 'toggle';
+      btn.dataset.day = k;
+      btn.setAttribute('aria-pressed', done.has(k));
+      btn.setAttribute('aria-label', `${h.name}, ${d.toLocaleDateString(undefined, { weekday: 'long' })}`);
+      const box = document.createElement('span');
+      box.className = 'box';
+      box.textContent = done.has(k) ? '✓' : '';
+      const lbl = document.createElement('span');
+      lbl.textContent = i === 0 ? 'Today' : d.toLocaleDateString(undefined, { weekday: 'short' });
+      btn.append(box, lbl);
+      days.append(btn);
+    }
+    li.append(top, days);
+    list.append(li);
+  }
+}
+
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('input').value.trim();
+  if (!name) return;
+  habits.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, done: [] });
+  $('input').value = '';
+  save(); render();
+});
+
+$('list').addEventListener('click', e => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const h = habits.find(x => x.id === btn.closest('.habit').dataset.id);
+  if (!h) return;
+  if (btn.dataset.action === 'del') {
+    if (!confirm(`Delete "${h.name}"?`)) return;
+    habits = habits.filter(x => x !== h);
+  } else {
+    const k = btn.dataset.day;
+    h.done = h.done.includes(k) ? h.done.filter(x => x !== k) : [...h.done, k];
+  }
+  save(); render();
+});
+
+render();
+// roll the 7-day window over if the page is left open past midnight
+setInterval(render, 60000);
+</script>
+</body>
+</html>
