@@ -28,8 +28,9 @@ html.pl-lock { overflow: hidden; }
 .pl details .built { margin-top: 8px; font-size: 16.5px; }
 .pl .row { display: flex; flex-wrap: wrap; row-gap: 4px; gap: 20px; margin-top: 4px; font-size: 16.5px; }
 .pl .tog { font: inherit; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer; display: inline-flex; align-items: baseline; gap: 6px; }
-.pl .row .ext { color: var(--link); text-decoration: none; overflow-wrap: anywhere; }
-.pl .row .ext:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pl .more .plinks { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.pl .ext { color: var(--link); text-decoration: none; overflow-wrap: anywhere; }
+.pl .ext:hover { text-decoration: underline; text-underline-offset: 3px; }
 .pl .tog:hover { text-decoration: underline; text-underline-offset: 3px; }
 .pl .tog .tri { font-size: .7em; display: inline-block; transition: transform .15s; }
 .pl .tog[aria-expanded="true"] .tri { transform: rotate(90deg); }
