@@ -62,6 +62,7 @@ export const projects: Project[] = [
       "Injects a coordination prompt into every session, so parallel agents in one repo commit only their own files",
       "Per-tab Claude Code lifecycle hooks show which agents are working and which are waiting on you",
       "Live preview pane beside the terminal: every agent can open the page it just changed, screenshot it, and read its console errors to check its own work",
+      "Updates in place: terminals live in a background host, so Deck can restart into a new version without killing running agents",
     ],
   },
   {
@@ -71,7 +72,7 @@ export const projects: Project[] = [
     stack: ["Node.js", "Claude Code CLI", "Server-sent events", "Git worktrees", "Playwright", "Vanilla JS"],
     bullets: [
       "My own Claude and Claude Code in one web app, running on my Claude plan instead of an API key",
-      "Every Code session gets a workbench: a live git diff, the app's dev server booted in a preview, and a tester agent that clicks through it in headless Chrome",
+      "Every Code session gets a workbench: a live git diff, a replay of the agent's edits, the app's dev server booted in a preview, and a tester agent that clicks through it in headless Chrome",
       "Agents can work in isolated git worktrees, so several build at once and you apply or discard each one",
       "Crews: a lead agent splits the job, workers build in parallel and talk on a shared board, and Hearth merges their branches into one preview",
       "Chat runs with about 1k tokens of overhead per turn instead of Claude Code's ~37k",
@@ -120,6 +121,7 @@ export const projects: Project[] = [
       "Four are run by Claude, which researches the news and writes a thesis, target and stop for every bet; the rest are classic quant strategies like momentum, Magic Formula, 13F clones and Kullamägi's breakout setups",
       "Fills come from real daily price bars, and every order is a git commit, so the track record can't be edited after the fact",
       "Runs itself: Claude researches three times a trading day, the quant funds rebalance after the close, and every trade gets a written justification",
+      "A research desk reviews each quant fund's news, papers and filings and retunes its rules, with parameter bounds enforced in code and tests",
     ],
   },
   {
