@@ -128,6 +128,8 @@ function Proj({ p, index }: { p: Project; index: number }) {
         <div className="row">
           {hasDemo && <Toggle open={demo} onClick={() => setDemo(p.name, { boot: true, open: !demo })} onWarm={warm}>Try it</Toggle>}
           <Toggle open={more} onClick={() => setMore((o) => !o)}>More</Toggle>
+          {p.urlLabel && <a className="ext" href={p.url} target="_blank" rel="noopener noreferrer">{p.urlLabel}<span aria-hidden> ↗</span></a>}
+          {p.github && p.github !== p.url && <a className="ext" href={p.github} target="_blank" rel="noopener noreferrer">GitHub<span aria-hidden> ↗</span></a>}
         </div>
         {more && (
           <div className="more">

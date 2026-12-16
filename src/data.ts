@@ -67,7 +67,7 @@ export const projects: Project[] = [
   {
     name: "Hearth",
     url: "/hearth-demo/index.html",
-    urlLabel: "replay demo",
+    urlLabel: "Full screen",
     stack: ["Node.js", "Claude Code CLI", "Server-sent events", "Git worktrees", "Playwright", "Vanilla JS"],
     bullets: [
       "My own Claude and Claude Code in one web app, running on my Claude plan instead of an API key",
