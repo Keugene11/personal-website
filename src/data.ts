@@ -28,10 +28,12 @@ export const projects: Project[] = [
     stack: ["Next.js 16", "React 19", "TypeScript", "Neon Postgres", "OpenRouter", "Playwright", "Chrome Extension (MV3)", "Gmail API", "Stripe", "Tailwind CSS"],
     bullets: [
       "Fully autonomous job applier: finds roles that fit you, answers every question, and submits the application itself",
-      "140 users and 7,000+ applications sent, choosing from 180,000+ open roles crawled from 22,000+ career boards",
+      "140 users and 8,000+ applications sent, stores 180,000 job postings strictly posted within the last 7 days",
       "Creates Workday accounts and connects with your Gmail so it can handle verification codes",
       "Applies straight from your browser through a Chrome extension. Each application costs < $0.001. Applying from the browser also helps bypass invisible captchas and makes your application look less like a bot compared to competitors like Tsenta",
-      "Upload your resume and we give you a new resume in the Jake's Resume style template, completely free",
+      "Uses AI to automatically answer written questions",
+      "Tracks every application sent along with all answers so you can see how the AI responded to each application question, written questions, etc",
+      "Handles applications for Anthropic, OpenAI, Meta, Amazon, Roblox, Jane Street, HRT, Robinhood, Oracle, Adobe, LinkedIn, Scale AI, Databricks, Palantir, Anduril, JPMorgan Chase, Morgan Stanley, DoorDash, Coinbase, Reddit, Notion, Rippling, Airbnb, and more!",
     ],
   },
   {
