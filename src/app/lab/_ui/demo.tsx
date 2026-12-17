@@ -22,7 +22,7 @@ export const DEMOS: Record<string, DemoView[]> = {
   Understudy: [
     { label: "Applications", url: uapp("/applications") },
     // One application opened: every question the employer asked and what Understudy answered.
-    { label: "Answers", url: uapp("/applications/4bfa42d0-4a8a-4c99-898f-52d3e4ab29f2") },
+    { label: "Answers", url: uapp("/applications/b3a189d5-3505-4d82-8ea5-7901feeaa2c3") },
     { label: "Reach out", url: uapp("/posts") },
     { label: "Landing", url: light(`${UBASE}/home?guest=1`) },
   ],
