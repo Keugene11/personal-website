@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { EMAIL_B64, projects, taglines, type Project } from "@/data";
+import { EMAIL_B64, intro, projects, taglines, type Project } from "@/data";
 import { DemoTabs, DEMOS } from "@/app/lab/_ui/demo";
 import { demo as demoState, params, setDemo, setLocked, slug, useStore } from "./store";
 import Debug from "./Debug";
-import Editor from "./Editor";
+import Editor, { addIntro, useEditMode } from "./Editor";
 
 // Plain (13 Dec 2026): one column, serif, real links, a small screenshot per project.
 // Picked from the site-variants lab (Projects/site-variants, variant 5).
@@ -90,7 +90,9 @@ function Proj({ p, index }: { p: Project; index: number }) {
   const st = demos[p.name] ?? demoState(p.name);
   const demo = st.open, boot = st.boot;
   const warm = () => { if (!demoState(p.name).boot) setDemo(p.name, { boot: true }); };
-  const [more, setMore] = useState(false);
+  const [moreOpen, setMore] = useState(false);
+  const editing = useEditMode();
+  const more = moreOpen || editing; // edit mode shows every bullet
   useAutoBoot(p.name, index);
   const box = useRef<HTMLDivElement>(null);
   const bullets = KEEP_FIRST.has(p.name) ? p.bullets : p.bullets.slice(1);
@@ -168,6 +170,14 @@ function Proj({ p, index }: { p: Project; index: number }) {
   );
 }
 
+function IntroAdd() {
+  const editing = useEditMode();
+  if (!editing) return null;
+  return (
+    <button className="ed-add" onClick={(e) => addIntro(e.currentTarget)}>+ Add paragraph</button>
+  );
+}
+
 export default function Plain() {
   return (
     <div className="pl">
@@ -179,6 +189,8 @@ export default function Plain() {
           <a href="https://www.linkedin.com/in/keugene-lee-286246268/" target="_blank" rel="noopener noreferrer">linkedin</a>
           <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">resume</a>
         </p>
+        {intro.map((t) => <p key={t} className="intro">{t}</p>)}
+        <IntroAdd />
 
         <h2>Things I&apos;ve built</h2>
         {projects.map((p, i) => <Proj key={p.name} p={p} index={i} />)}

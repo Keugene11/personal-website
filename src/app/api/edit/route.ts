@@ -46,6 +46,49 @@ async function replace(oldText: string, newText: string) {
   return { ok: false, error: "That text is generated (not written out in the source), so it can't be edited here." };
 }
 
+// The array-item line that holds this text, as a JS string literal ("..." with an optional comma).
+async function findItem(text: string) {
+  const file = "src/data.ts";
+  const src = await readFile(path.join(root, file), "utf8");
+  const lines = src.split("\n");
+  const cands = [text, ...(text.endsWith(".") ? [text.slice(0, -1)] : [])];
+  for (const t of cands) {
+    const lit = JSON.stringify(t);
+    const at = lines.flatMap((l, i) => (l.trim() === lit || l.trim() === lit + "," ? [i] : []));
+    if (at.length === 1) return { file, lines, i: at[0] };
+    if (at.length > 1) throw new Error("That text appears more than once, so I don't know which one to change.");
+  }
+  throw new Error("Only list items (bullets, intro paragraphs) can be added or removed.");
+}
+
+async function insertAfter(after: string, text: string) {
+  const { file, lines, i } = await findItem(after);
+  const indent = lines[i].match(/^\s*/)![0];
+  if (!lines[i].trimEnd().endsWith(",")) lines[i] = lines[i].trimEnd() + ",";
+  lines.splice(i + 1, 0, `${indent}${JSON.stringify(text.trim())},`);
+  await writeFile(path.join(root, file), lines.join("\n"));
+  return { ok: true, file };
+}
+
+async function remove(text: string) {
+  const { file, lines, i } = await findItem(text);
+  lines.splice(i, 1);
+  await writeFile(path.join(root, file), lines.join("\n"));
+  return { ok: true, file };
+}
+
+async function addIntro(text: string) {
+  const file = "src/data.ts";
+  const src = await readFile(path.join(root, file), "utf8");
+  const m = src.match(/export const intro: string\[\] = \[([\s\S]*?)\];/);
+  if (!m) throw new Error("No intro list in src/data.ts.");
+  const items: string[] = JSON.parse(`[${m[1].trim().replace(/,\s*$/, "")}]`);
+  items.push(text.trim());
+  const out = !items.length ? "export const intro: string[] = [];" : `export const intro: string[] = [\n${items.map((t) => `  ${JSON.stringify(t)},`).join("\n")}\n];`;
+  await writeFile(path.join(root, file), src.replace(m[0], () => out));
+  return { ok: true, file };
+}
+
 async function publish(message?: string) {
   const { stdout } = await run("git", ["status", "--porcelain", "--", ...FILES], { cwd: root });
   if (!stdout.trim()) return { ok: true, note: "Nothing to publish." };
@@ -65,11 +108,14 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   try {
     if (body.publish) return Response.json(await publish(body.message));
+    if (typeof body.insertAfter === "string" && typeof body.new === "string") return Response.json(await insertAfter(body.insertAfter, body.new));
+    if (typeof body.remove === "string") return Response.json(await remove(body.remove));
+    if (typeof body.addIntro === "string") return Response.json(await addIntro(body.addIntro));
     if (typeof body.old !== "string" || typeof body.new !== "string" || !body.old.trim()) {
       return Response.json({ ok: false, error: "Bad request." }, { status: 400 });
     }
     return Response.json(await replace(body.old, body.new));
   } catch (e) {
-    return Response.json({ ok: false, error: String((e as Error).message ?? e) }, { status: 500 });
+    return Response.json({ ok: false, error: String((e as Error).message ?? e) });
   }
 }

@@ -1,5 +1,8 @@
 export const EMAIL_B64 = "a2V1Z2VuZWxlZTExQGdtYWlsLmNvbQ==";
 
+// Paragraphs under your name on the home page (add them from edit mode).
+export const intro: string[] = [];
+
 export type Project = {
   name: string;
   url: string;
