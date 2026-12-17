@@ -207,6 +207,15 @@ export function DemoTabs({ name, views: given, boot, interactive, vw, className 
 }) {
   const views = given ?? DEMOS[name] ?? [];
   const [i, setI] = useState(0);
+  // Every tab stays mounted once loaded, and the others preload in the background shortly after the first, so
+  // switching tabs is instant instead of re-booting the app (his call, 17 Dec 2026).
+  const [mounted, setMounted] = useState<Set<number>>(() => new Set([0]));
+  useEffect(() => { setMounted((m) => (m.has(i) ? m : new Set(m).add(i))); }, [i]);
+  useEffect(() => {
+    if (!boot || views.length < 2) return;
+    const t = setTimeout(() => setMounted(new Set(views.map((_, k) => k))), 2500);
+    return () => clearTimeout(t);
+  }, [boot, views]);
   const scrolling = usePageScrolling(Boolean(gate));
   // The shield is only for a demo that slid under a resting cursor mid-scroll. Once the visitor actually moves the
   // mouse onto it, the demo owns the wheel: without this, every page-scroll tick re-armed the shield and a cursor
@@ -234,7 +243,11 @@ export function DemoTabs({ name, views: given, boot, interactive, vw, className 
         </div>
       )}
       <div ref={wrap} className="relative flex-1 min-h-0">
-        <Embed key={views[i].label} view={views[i]} boot={boot} interactive={interactive} vw={vw} placeholder={placeholder} />
+        {views.map((v, k) => mounted.has(k) && (
+          <div key={v.label} className="absolute inset-0" style={{ visibility: k === i ? "visible" : "hidden" }} aria-hidden={k !== i}>
+            <Embed view={v} boot={boot} interactive={interactive} vw={vw} placeholder={placeholder} />
+          </div>
+        ))}
         {gate && scrolling && !engaged && <div aria-hidden className="absolute inset-0" />}
       </div>
     </div>
