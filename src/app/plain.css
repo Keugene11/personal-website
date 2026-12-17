@@ -81,3 +81,4 @@ html.pl-lock { overflow: hidden; }
 .pl .ed-add { font: 15px/1.4 ui-sans-serif, system-ui, sans-serif; color: #1A47C4; background: none; border: 1px dashed #1A47C4; padding: 3px 10px; cursor: pointer; margin: 0 0 8px; }
 .pl .ed-new:empty::before { content: attr(data-placeholder); color: #999; }
 .pl .ed-new { outline: 2px solid #1A47C4; outline-offset: 2px; background: #EEF2FF; min-height: 1.4em; }
+.pl .shot-open { cursor: pointer; }

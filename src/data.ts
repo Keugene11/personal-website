@@ -29,8 +29,9 @@ export const projects: Project[] = [
     bullets: [
       "Fully autonomous job applier: finds roles that fit you, answers every question, and submits the application itself",
       "140 users and 7,000+ applications sent, choosing from 180,000+ open roles crawled from 22,000+ career boards",
-      "Creates Workday and other ATS accounts for each employer and reads verification codes from your Gmail",
-      "$0.005 of model cost per application, by filtering on structured fields before any model call",
+      "Creates Workday accounts and connects with your Gmail so it can handle verification codes",
+      "Applies straight from your browser through a Chrome extension. Each application costs < $0.001. Applying from the browser also helps bypass invisible captchas and makes your application look less like a bot compared to competitors like Tsenta",
+      "Upload your resume and we give you a new resume in the Jake's Resume style template, completely free",
     ],
   },
   {
@@ -47,9 +48,9 @@ export const projects: Project[] = [
     stack: ["Next.js 16", "React 19", "TypeScript", "Neon", "OpenRouter", "Groq", "Capacitor", "Stripe", "StoreKit 2", "Whisper", "Tailwind CSS"],
     bullets: [
       "AI personal assistant that starts by interviewing you about your goals, then works toward them with you",
-      "Researches, finds the right people and their emails, and drafts outreach for your approval",
-      "Runs multi-step tasks and approval-gated recurring routines in a terminal-style chat",
-      "Web, iOS and Android from one codebase, with subscriptions verified server-side against Stripe, StoreKit 2 and Google Play",
+      "Starts with an onboarding experience where the user answers questions like their values, what they hope to accomplish in the next 6 months, year, 5 years, etc",
+      "Partly inspired by products like Muse and Instinct after I was disappointed about how little context they had about my life",
+      "UI inspired by Claude Code in the terminal",
     ],
   },
   {
@@ -62,9 +63,8 @@ export const projects: Project[] = [
     stack: ["Electron", "xterm.js", "node-pty", "JavaScript"],
     bullets: [
       "Desktop app for running many Claude Code agents in parallel: every project on the left, its agents as tabs on top",
-      "Injects a coordination prompt into every session, so parallel agents in one repo commit only their own files",
-      "Per-tab Claude Code lifecycle hooks show which agents are working and which are waiting on you",
-      "Live preview pane beside the terminal: every agent can open the page it just changed, screenshot it, and read its console errors to check its own work",
+      "Offers Chrome-looking tabs so you can easily switch between sessions and a preview section on the right to see what you're building",
+      "Each tab has a little icon that indicates whether it's still coding or is finished",
     ],
   },
   {
@@ -74,10 +74,7 @@ export const projects: Project[] = [
     stack: ["Node.js", "Claude Code CLI", "Server-sent events", "Git worktrees", "Playwright", "Vanilla JS"],
     bullets: [
       "My own Claude and Claude Code in one web app, running on my Claude plan instead of an API key",
-      "Every Code session gets a workbench: a live git diff, the app's dev server booted in a preview, and a tester agent that clicks through it in headless Chrome",
-      "Agents can work in isolated git worktrees, so several build at once and you apply or discard each one",
-      "Crews: a lead agent splits the job, workers build in parallel and talk on a shared board, and Hearth merges their branches into one preview",
-      "Chat runs with about 1k tokens of overhead per turn instead of Claude Code's ~37k",
+      "Was really impressed with how premium Claude felt, animations, colors, etc, so reverse engineered it and built it into a skill that can make any vibe coded project feel exactly like Claude",
     ],
   },
   {
@@ -90,9 +87,9 @@ export const projects: Project[] = [
     stack: ["Python", "DuckDB", "Hugging Face", "Claude", "bge embeddings", "YouTube Data API", "Vanilla JS"],
     bullets: [
       "YouTube without the algorithm, inspired by Andrej Karpathy's HackerTube: only videos that real people recommended on Hacker News",
-      "Scanned every HN story and comment since 2006 for YouTube links, ranked 39,000+ videos by how many distinct people recommended them",
-      "Claude sorts each video into 29 topics; 10 curated feeds are built offline by matching bge embeddings to a plain-English description of each feed",
-      "Static site with no backend: For You learns from what you open, entirely in your browser, and every video shows the HN threads that recommended it",
+      "Scans Hugging Face's copy of Hacker News that has over 257,000 comments with YouTube links, gives a score based on how many people talked about the video",
+      "Offers 10 different feeds focusing on topics such as interviews, new founders, interesting stuff, etc, so you can find what you want",
+      "Thought HackerTube was too technical so wanted to make something that would recommend videos I like. Also dissatisfied with the default AI recommendations from YouTube",
     ],
   },
   {
@@ -104,10 +101,9 @@ export const projects: Project[] = [
     stack: ["Python", "SQLite", "Claude API", "PyInstaller", "Next.js 16", "Neon", "Stripe", "Playwright"],
     bullets: [
       "AI coach that watches your screen all day and tells you how to be more productive",
-      "Screenshots your work every minute; Claude reviews them and flags the shortcut you do by hand or the rabbit hole you're in",
-      "Daily dashboard and debrief: time per app, focus scores, deep-work blocks, and the 3 changes that would save the most time",
-      "Shipped as a one-click Windows app with Google sign-in and Stripe billing: 7-day trial, then $10/month",
-      "Runs all day for $0.10 to $0.22, and never sends a screenshot while a bank, password manager, DM or incognito window is open",
+      "Starts automatically on bootup",
+      "Notes times when you're AFK (at least 120s with no input), and automatically excludes it from screen time totals",
+      "Because it automatically takes screenshots, if there's ever something important on your screen you forget like during a call, you can look through the screenshots and find it",
     ],
   },
   {
@@ -119,10 +115,8 @@ export const projects: Project[] = [
     demos: [{ label: "See the funds", url: "https://paper-alpha-ten.vercel.app" }],
     stack: ["Next.js 16", "React 19", "TypeScript", "Claude Code", "Yahoo Finance", "SEC EDGAR"],
     bullets: [
-      "Sixteen $100,000 paper funds opened at the same bell and benchmarked against the S&P 500",
-      "Four are run by Claude, which researches the news and writes a thesis, target and stop for every bet; the rest are classic quant strategies like momentum, Magic Formula, 13F clones and Kullamägi's breakout setups",
-      "Fills come from real daily price bars, and every order is a git commit, so the track record can't be edited after the fact",
-      "Runs itself: Claude researches three times a trading day, the quant funds rebalance after the close, and every trade gets a written justification",
+      "Mixture of traditional strategies (momentum), a Situational Awareness clone (lags 45 days due to 13F delay), fully autonomous funds, and more",
+      "Other strategies include greedy call option funds on top AI stocks like ANT, SK Hynix, SHAZ, SNDK, etc, day trading strategies copied from successful traders such as Kullamagi, and other strategies I let Claude choose",
     ],
   },
   {
@@ -134,9 +128,9 @@ export const projects: Project[] = [
     stack: ["Python", "Vercel Functions", "Yahoo Finance", "Vanilla JS"],
     bullets: [
       "Live dashboard of the public companies in Situational Awareness LP's latest letter, grouped by theme",
-      "Prices refresh every 15 seconds from a small serverless quote API, across US, Korean, Japanese and German listings",
-      "Day, week, month, YTD and 1-year returns, drawdown from the high, and a 6-month sparkline per stock",
-      "Rebuilds and redeploys itself every market hour from a scheduled task on my PC",
+      "Tells me the daily movement of stocks like Anthropic, SHAZ, SK Hynix, Sandisk, Nvidia, and more",
+      "Day, week, month, YTD and 1-year returns, updated every 15 seconds through Yahoo Finance",
+      "Automatically opens in a Chrome window when I boot my PC cuz I have to be locked in",
     ],
   },
   {
@@ -148,9 +142,8 @@ export const projects: Project[] = [
     stack: ["Python", "pdf.js", "Calibre", "Vercel Functions", "Vercel KV", "Vanilla JS"],
     bullets: [
       "A personal ebook library and PDF reader that remembers your page across every device",
-      "Ebooks you download are picked up automatically, converted to PDF with Calibre, given a cover, and uploaded",
-      "Reading progress syncs through a small serverless API, so you pick up on your phone where you left off on your laptop",
-      "The demo is my real shelf, live: what I own and how far I am in each, with the books themselves kept private",
+      "rip Anna's Archive",
+      "Converts non-PDF books to PDF, adds a cover, and is openable from any device",
     ],
   },
 ];
@@ -165,13 +158,13 @@ export const skills = [
 
 // One line each. The long bullets above stay as source material for the full /current page.
 export const taglines: Record<string, string> = {
-  Understudy: "A fully autonomous job applier. It finds roles that fit, answers every question, and submits for you.",
-  Tarrow: "An AI assistant that interviews you about your goals, then works toward them with you.",
-  "Claude clone": "My own Claude and Claude Code, rebuilt from scratch as a web app that runs on my Claude plan.",
-  Deck: "Run many Claude Code agents in parallel: every project on the left, its agents as tabs on top.",
-  FounderTube: "YouTube without the algorithm, inspired by Andrej Karpathy: 39,000+ videos real people recommended on Hacker News.",
-  Bookshelf: "A personal ebook library and reader that remembers your page on every device.",
-  "Paper Alpha": "Sixteen paper stock funds, four run by Claude, racing the S&P 500 with every trade on the record.",
-  "AI Buildout Watchlist": "Live prices for every public name in Situational Awareness LP's latest letter.",
-  Watcher: "An AI coach that watches your screen all day and tells you how to be more productive.",
+  Understudy: "Built a fully autonomous job applier that requires no human input.",
+  Tarrow: "An AI assistant that interviews you about your goals and gives you life advice to help you reach your goals",
+  "Claude clone": "A 1-1 clone of Claude, including landing pages, the Claude Chat, etc, chat feature is fully functional",
+  Deck: "Runs multiple Claude Code sessions in the terminal, in parallel",
+  FounderTube: "YouTube clone focused on startup and founder content, heavily inspired by Andrej Karpathy's HackerTube",
+  Bookshelf: "An ebook library that automatically saves the page of books I read",
+  "Paper Alpha": "Sixteen paper stock funds representing various strategies and given $100,000 to trade",
+  "AI Buildout Watchlist": "Live stock prices of top AI stocks listed in Situational Awareness",
+  Watcher: "Watches your screen 24/7 by taking screenshots every 30s and noting which application you're on every 3s, and lets AI analyze it, give detailed screen time information, etc.",
 };

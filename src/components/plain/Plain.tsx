@@ -120,7 +120,14 @@ function Proj({ p, index }: { p: Project; index: number }) {
   useEffect(() => () => lockPage(false), []);
   return (
     <div className="proj" id={slug(p.name)}>
-      <a href={p.url} tabIndex={-1} aria-hidden="true">
+      {/* The picture opens the project's demo (his call, 17 Dec 2026); projects without one link to the site. */}
+      <a
+        href={p.url}
+        tabIndex={-1}
+        aria-hidden="true"
+        className={hasDemo ? "shot-open" : undefined}
+        onClick={(e) => { if (!hasDemo) return; e.preventDefault(); setDemo(p.name, { boot: true, open: true }); }}
+      >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={SHOT[p.name]} alt="" loading="lazy" />
       </a>
