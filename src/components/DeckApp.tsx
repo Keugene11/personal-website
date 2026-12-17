@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Plus, X, ArrowLeft, ArrowRight, RotateCw, Monitor, Smartphone, Play } from "lucide-react";
+import { Plus, X, ArrowLeft, ArrowRight, RotateCw, Monitor, Smartphone, Play, PanelLeft } from "lucide-react";
 
 /**
  * A clickable replica of Deck on made-up projects. Deck is a desktop app, so there is nothing to embed:
@@ -9,72 +9,93 @@ import { Plus, X, ArrowLeft, ArrowRight, RotateCw, Monitor, Smartphone, Play } f
  * Every open tab's agent works at the same time; nothing here runs a real terminal.
  */
 
-type PV = { url?: string; page?: string; dark?: boolean };
+type PV = { url?: string; page?: string; flag?: boolean };
 type Line = { k: "tool" | "out" | "text" | "more" | "user"; t: string; fx?: PV };
 
 const pv = (url: string) => `Bash(curl -s -G "$DECK_PREVIEW/preview" --data-urlencode "url=${url}")`;
 const SHOT = 'Bash(curl -s "$DECK_PREVIEW/shot")';
 
 const SCRIPTS: Record<string, Line[]> = {
-  "storefront:fix": [
-    { k: "user", t: "checkout crashes when the cart is empty" },
-    { k: "text", t: "Opening the cart in the preview to see it first." },
-    { k: "tool", t: pv("localhost:3000/cart"), fx: { url: "localhost:3000/cart", page: "cart-broken" } },
+  "understudy:perf": [
+    { k: "user", t: "the applications page takes ~4s to load for heavy users. find out why and fix it" },
+    { k: "text", t: "Opening it in the preview to time it first." },
+    { k: "tool", t: pv("localhost:3000/applications"), fx: { url: "localhost:3000/applications", page: "apps-slow" } },
+    { k: "out", t: "Opened in the preview pane. List rendered after 4.1s." },
+    { k: "tool", t: 'Bash(psql "$DATABASE_URL" -c "EXPLAIN ANALYZE SELECT id, company, role, status FROM applications WHERE user_id = 812 ORDER BY created_at DESC LIMIT 50")' },
+    { k: "out", t: "Seq Scan on applications (rows=212,480) · Sort: top-N heapsort · Execution Time: 3,912.4 ms" },
+    { k: "text", t: "It reads all 212k rows to return 50. There's no index on (user_id, created_at)." },
+    { k: "tool", t: "Write(db/migrations/0042_applications_user_created_idx.sql)" },
+    { k: "out", t: "CREATE INDEX CONCURRENTLY applications_user_created_idx ON applications (user_id, created_at DESC);" },
+    { k: "tool", t: "Bash(pnpm db:migrate)" },
+    { k: "out", t: "Applied 0042_applications_user_created_idx in 6.8s (no table lock)" },
+    { k: "tool", t: 'Bash(psql "$DATABASE_URL" -c "EXPLAIN ANALYZE …same query…")' },
+    { k: "out", t: "Index Scan using applications_user_created_idx (rows=50) · Execution Time: 0.41 ms" },
+    { k: "tool", t: SHOT, fx: { page: "apps-fast" } },
+    { k: "out", t: "List renders in 180ms." },
+    { k: "tool", t: 'Bash(git add db/migrations/0042_applications_user_created_idx.sql && git commit -m "Index applications by user and date" && git push)' },
+    { k: "out", t: "The other tab has uncommitted changes in src/app/applications/, so only the migration went in." },
+    { k: "text", t: "4.1s → 180ms. The query now reads 50 rows from the index instead of scanning 212k." },
+  ],
+  "understudy:export": [
+    { k: "user", t: "add a CSV export to the applications page: company, role, status, applied date, job link" },
+    { k: "tool", t: "Read(src/app/applications/page.tsx)" },
+    { k: "more", t: "… +142 lines (ctrl+o to expand)" },
+    { k: "tool", t: "Write(src/app/api/applications/export/route.ts)" },
+    { k: "out", t: "Streams rows as CSV, 1,000 at a time, scoped to the signed-in user." },
+    { k: "tool", t: "Edit(src/app/applications/page.tsx)" },
+    { k: "out", t: "Export CSV button in the toolbar.", fx: { flag: true } },
+    { k: "tool", t: "Bash(curl -s -b .dev-cookie localhost:3000/api/applications/export | head -3)" },
+    { k: "out", t: "company,role,status,applied_at,url · Ramp,Software Engineer,Submitted,2026-12-15,https://… · Notion,Product Engineer,Interview,2026-12-14,https://…" },
+    { k: "tool", t: "Bash(npx tsc --noEmit && pnpm test applications)" },
+    { k: "out", t: "No errors. ✓ 23 passed" },
+    { k: "tool", t: 'Bash(git add src/app/api/applications/export/ src/app/applications/page.tsx && git commit -m "CSV export" && git push)' },
+    { k: "out", t: "Rejected: the other tab pushed first. Rebased onto it and pushed." },
+    { k: "text", t: "Export is live in the preview. Another user's rows can't leak: the query filters on the session's user id." },
+  ],
+  latch: [
+    { k: "user", t: "a grant that only allows jobs/** can still reach /admin. check the URL policy" },
+    { k: "tool", t: 'Bash(curl -s -o /dev/null -w "%{http_code}" "localhost:4810/proxy/acme/jobs/%2e%2e%2fadmin")' },
+    { k: "out", t: "200", fx: { url: "localhost:4810/proxy/acme/jobs/%2e%2e%2fadmin", page: "latch-leak" } },
+    { k: "text", t: "The encoded ../ matches the allow rule as-is, then the browser decodes it and lands on /admin." },
+    { k: "tool", t: "Read(src/policy/checkUrl.ts)" },
+    { k: "more", t: "… +61 lines (ctrl+o to expand)" },
+    { k: "tool", t: "Edit(src/policy/checkUrl.ts)" },
+    { k: "out", t: "Decode and normalize the path before matching; deny anything that still contains a .. segment." },
+    { k: "tool", t: "Bash(npx tsx verify/drt.mts --n 10000)" },
+    { k: "out", t: "Differential test vs. the Lean spec: 10,000 random URLs, 0 disagreements" },
+    { k: "tool", t: 'Bash(curl -s -o /dev/null -w "%{http_code}" "localhost:4810/proxy/acme/jobs/%2e%2e%2fadmin")' },
+    { k: "out", t: "403", fx: { page: "latch-blocked" } },
+    { k: "text", t: "Blocked. The encoded case is now a regression test, and the fix is pushed." },
+  ],
+  "paper-alpha": [
+    { k: "user", t: "none of the funds traded for 2 days. figure out why" },
+    { k: "tool", t: "Bash(tail -n 4 scripts/logs/daily-2026-12-16.log)" },
+    { k: "out", t: "pipeline.lock held since Dec 14 03:12 by pid 18844 (not running) · skipping run" },
+    { k: "text", t: "A run that got killed on Dec 14 left its lock behind, so every run since has skipped." },
+    { k: "tool", t: "Edit(scripts/lib/lock.sh)" },
+    { k: "out", t: "Break a lock older than 3 hours if its process is gone." },
+    { k: "tool", t: "Bash(bash scripts/daily.sh --dry)" },
+    { k: "out", t: "Stale lock (51h) broken · quant: 14 funds checked, 6 rebalances queued (dry run)" },
+    { k: "tool", t: pv("localhost:3000/"), fx: { url: "localhost:3000/", page: "funds" } },
     { k: "out", t: "Opened in the preview pane." },
-    { k: "tool", t: SHOT },
-    { k: "out", t: "TypeError: items.reduce is not a function" },
-    { k: "tool", t: 'Grep("calcTotal", src/)' },
-    { k: "out", t: "src/cart/total.ts:12: export function calcTotal(items) {" },
-    { k: "tool", t: "Edit(src/cart/total.ts)" },
-    { k: "out", t: "Return 0 when there are no items.", fx: { page: "cart-fixed" } },
-    { k: "tool", t: SHOT },
-    { k: "out", t: "Empty cart renders: Subtotal $0.00" },
-    { k: "tool", t: "Bash(pnpm test cart)" },
-    { k: "out", t: "✓ 14 passed" },
-    { k: "tool", t: "Bash(git add src/cart/total.ts src/cart/total.test.ts && git commit -m \"Empty cart total\" && git push)" },
-    { k: "out", t: "Another tab is editing src/theme/, so only my two files went in." },
-    { k: "text", t: "Fixed, tested and pushed. The cart in the preview is the real page." },
+    { k: "text", t: "Fixed and pushed. Tonight's run catches up the two missed days." },
   ],
-  "storefront:dark": [
-    { k: "user", t: "add a dark mode toggle" },
-    { k: "tool", t: "Read(src/theme/tokens.css)" },
-    { k: "more", t: "… +64 lines (ctrl+o to expand)" },
-    { k: "tool", t: "Edit(src/theme/tokens.css)" },
-    { k: "out", t: "Dark palette behind [data-theme=dark]." },
-    { k: "tool", t: "Edit(src/components/Nav.tsx)" },
-    { k: "out", t: "Moon toggle in the nav, saved to localStorage.", fx: { dark: true } },
-    { k: "tool", t: "Bash(npx tsc --noEmit)" },
-    { k: "out", t: "No errors." },
-    { k: "tool", t: "Bash(git add src/theme/ src/components/Nav.tsx && git commit -m \"Dark mode\" && git push)" },
-    { k: "out", t: "Rejected: the other tab pushed first. Rebased and pushed." },
-    { k: "text", t: "Dark mode is live in the preview. Only my files were committed." },
-  ],
-  "trip-planner": [
-    { k: "user", t: "map pins drift when you zoom" },
-    { k: "tool", t: pv("localhost:5173/trip/lisbon"), fx: { url: "localhost:5173/trip/lisbon", page: "map-drift" } },
-    { k: "out", t: "Opened in the preview pane." },
-    { k: "tool", t: 'Grep("fitBounds", src/)' },
-    { k: "out", t: "src/map/Pins.tsx:41: map.fitBounds(bounds)" },
-    { k: "tool", t: "Edit(src/map/Pins.tsx)" },
-    { k: "out", t: "Anchor pins to lat/lng instead of pixel offsets.", fx: { page: "map-fixed" } },
-    { k: "tool", t: SHOT },
-    { k: "out", t: "All 5 pins sit on their spots." },
-    { k: "text", t: "Fixed and pushed." },
-  ],
-  "notes-api": [
-    { k: "user", t: "rate limit the notes endpoints" },
-    { k: "tool", t: "Read(src/routes/notes.ts)" },
-    { k: "more", t: "… +88 lines (ctrl+o to expand)" },
-    { k: "tool", t: "Write(src/lib/ratelimit.ts)" },
-    { k: "out", t: "30 requests per minute per IP." },
-    { k: "tool", t: "Bash(npx tsc --noEmit)" },
-    { k: "out", t: "No errors." },
-    { k: "tool", t: "Bash(for i in $(seq 31); do curl -so /dev/null -w \"%{http_code} \" localhost:4000/api/notes; done)" },
-    { k: "out", t: "200 200 200 … 200 429", fx: { url: "localhost:4000/api/notes", page: "json" } },
-    { k: "text", t: "Request 31 gets a 429 with Retry-After. Pushed." },
+  watcher: [
+    { k: "user", t: "private browser windows are showing up in my activity feed" },
+    { k: "tool", t: 'Grep("is_incognito", .)' },
+    { k: "out", t: "common.py:212 · watcher.py:28" },
+    { k: "tool", t: pv("localhost:8765/"), fx: { url: "localhost:8765/", page: "watcher-leak" } },
+    { k: "out", t: "Opened in the preview pane. An Edge InPrivate title is in the feed." },
+    { k: "text", t: "It only recognizes Chrome's Incognito suffix. Edge InPrivate and Firefox private windows slip through." },
+    { k: "tool", t: "Edit(common.py)" },
+    { k: "out", t: "Recognize InPrivate and Private Browsing too; log them as \"(private)\" with no title or screenshot." },
+    { k: "tool", t: "Bash(python -m pytest tests/test_privacy.py -q)" },
+    { k: "out", t: "9 passed" },
+    { k: "tool", t: SHOT, fx: { page: "watcher-fixed" } },
+    { k: "text", t: "Private windows now show as (private). Pushed." },
   ],
 };
-const PROJECTS = ["storefront", "trip-planner", "notes-api", "dotfiles", "resume", "blog", "ml-notes", "game-jam", "recipes", "budget"];
+const PROJECTS = ["understudy", "latch", "paper-alpha", "watcher", "tarrow", "hearth", "wingmate", "gridlock", "foundertube", "personal-website"];
 const VERBS = ["Julienning", "Percolating", "Noodling", "Simmering", "Tinkering", "Pondering", "Whisking", "Clauding"];
 
 type Tab = { id: number; project: string; lines: Line[]; shown: number; seen: boolean; pvReady: boolean; t0: number };
@@ -127,63 +148,67 @@ function Transcript({ tab }: { tab: Tab }) {
   );
 }
 
-/** The made-up app each project serves, as the preview pane would show it. */
+/** What each project's dev server shows, as the preview pane would. */
 function Page({ p }: { p: PV }) {
   if (!p.page) return null;
-  if (p.page === "json") {
+  if (p.page.startsWith("latch")) {
+    const ok = p.page === "latch-blocked";
     return (
-      <pre className="p-4 font-mono text-[12px] leading-relaxed text-[#222] bg-white h-full">{`HTTP/1.1 429 Too Many Requests
-retry-after: 41
-x-ratelimit-limit: 30
-x-ratelimit-remaining: 0
+      <pre className="p-4 font-mono text-[12px] leading-relaxed text-[#222] bg-white h-full whitespace-pre-wrap">{ok ? `HTTP/1.1 403 Forbidden
+x-latch-grant: acme-careers
+x-latch-rule: default deny
 
-{ "error": "rate_limited", "retryAfter": 41 }`}</pre>
+{ "error": "blocked_by_policy",
+  "path": "/admin",
+  "reason": "outside allow jobs/**" }` : `HTTP/1.1 200 OK
+x-latch-grant: acme-careers
+x-latch-rule: allow jobs/**
+
+<title>Acme · Admin console</title>
+<h1>Admin console</h1>
+<a href="/admin/users">Users (1,204)</a>`}</pre>
     );
   }
-  if (p.page.startsWith("map")) {
-    const drift = p.page === "map-drift";
-    const spots = [[22, 30], [48, 22], [64, 52], [36, 66], [78, 34]];
+  if (p.page === "funds") {
+    const rows: [string, string, string][] = [["Argus", "+4.8%", "today 4:31pm"], ["Claude's Book", "+3.1%", "today 4:30pm"], ["Momentum", "+2.6%", "today 4:30pm"], ["Situational Awareness", "+6.2%", "today 4:30pm"], ["Kullamägi", "−1.4%", "today 3:00pm"], ["S&P 500 (SPY)", "+1.9%", "benchmark"]];
     return (
-      <div className="h-full flex flex-col bg-white text-[#222]">
-        <div className="px-4 py-2.5 border-b text-[13px] font-semibold">Lisbon · 3 days</div>
-        <div className="relative flex-1 m-3 rounded-lg overflow-hidden" style={{ background: "linear-gradient(135deg,#dfeee0,#cfe3f2)" }}>
-          <div className="absolute inset-0" style={{ backgroundImage: "linear-gradient(#ffffff88 1px,transparent 1px),linear-gradient(90deg,#ffffff88 1px,transparent 1px)", backgroundSize: "28px 28px" }} />
-          {spots.map(([x, y], i) => (
-            <div key={i}>
-              <div className="absolute w-2.5 h-2.5 rounded-full bg-[#1f6feb] opacity-40" style={{ left: `${x}%`, top: `${y}%` }} />
-              <div className="absolute text-[18px] transition-all duration-700" style={{ left: `calc(${x + (drift ? 9 - i * 4 : 0)}% - 6px)`, top: `calc(${y + (drift ? 7 + i * 2 : 0)}% - 20px)` }}>📍</div>
-            </div>
-          ))}
-        </div>
-        <div className="px-4 pb-3 text-[11px] text-[#666]">{drift ? "Pins off their spots after zooming" : "5 stops · pins anchored"}</div>
+      <div className="h-full bg-white text-[#1b1b1b] text-[12px]">
+        <div className="px-4 py-2.5 border-b font-semibold text-[13px]">Paper Alpha · 16 funds vs the S&amp;P 500</div>
+        <table className="w-full">
+          <tbody>{rows.map(([n, r, t]) => (
+            <tr key={n} className="border-b border-[#f0f0f0]"><td className="px-4 py-1.5">{n}</td><td className={`px-2 text-right font-mono ${r.startsWith("−") ? "text-[#b42318]" : "text-[#1a7f37]"}`}>{r}</td><td className="px-4 text-right text-[#888]">{t}</td></tr>
+          ))}</tbody>
+        </table>
       </div>
     );
   }
-  // storefront /cart
-  const dark = p.dark;
-  const c = dark ? { bg: "#111418", fg: "#e8e8e8", mut: "#8b9199", line: "#262b31", card: "#181c21" } : { bg: "#ffffff", fg: "#1b1b1b", mut: "#6b6b6b", line: "#ececec", card: "#fafafa" };
+  if (p.page.startsWith("watcher")) {
+    const leak = p.page === "watcher-leak";
+    const rows: [string, string, string][] = [["4:12", "Code", "paper-alpha · daily.sh"], ["4:09", "Chrome", "EXPLAIN ANALYZE docs · PostgreSQL"], leak ? ["4:05", "Edge", "Apartments under $2,000 · StreetEasy - InPrivate"] : ["4:05", "Edge", "(private)"], ["3:58", "Deck", "latch · 2 agents working"]];
+    return (
+      <div className="h-full bg-[#141414] text-[#e6e6e6] text-[12px]">
+        <div className="px-4 py-2.5 border-b border-[#262626] font-semibold text-[13px]">Watcher · today <span className="text-[#888] font-normal">5h 42m focused</span></div>
+        {rows.map(([t, a, w]) => (
+          <div key={t} className={`flex gap-3 px-4 py-1.5 border-b border-[#1f1f1f] ${leak && a === "Edge" ? "bg-[#3a1d1d]" : ""}`}><span className="text-[#777] font-mono w-9">{t}</span><span className="w-14 text-[#aaa]">{a}</span><span className="truncate">{w}</span></div>
+        ))}
+      </div>
+    );
+  }
+  // understudy /applications
+  const slow = p.page === "apps-slow";
+  const rows: [string, string, string][] = [["Ramp", "Software Engineer", "Submitted"], ["Notion", "Product Engineer", "Interview"], ["Vercel", "Software Engineer, DX", "Submitted"], ["Linear", "Product Engineer", "Viewed"], ["Anthropic", "Software Engineer", "Submitted"]];
   return (
-    <div className="h-full transition-colors duration-500" style={{ background: c.bg, color: c.fg }}>
-      <div className="flex items-center justify-between px-4 py-2.5 border-b text-[13px]" style={{ borderColor: c.line }}>
-        <b>storefront</b>
-        <span className="flex gap-3 items-center" style={{ color: c.mut }}>Shop<span>Cart (0)</span>{dark !== undefined && <span>{dark ? "☾" : "☀"}</span>}</span>
+    <div className="h-full bg-white text-[#1b1b1b] text-[12px]">
+      <div className="flex items-center justify-between px-4 py-2.5 border-b">
+        <b className="text-[13px]">Applications <span className="font-normal text-[#888]">· 1,284</span></b>
+        <span className="flex gap-2 items-center">
+          {p.flag && <span className="px-2 py-0.5 rounded border text-[11px]">Export CSV</span>}
+          <span className={`px-1.5 py-0.5 rounded font-mono text-[10.5px] ${slow ? "bg-[#fff1e6] text-[#b54708]" : "bg-[#e9f7ef] text-[#1a7f37]"}`}>{slow ? "4.1s" : "180ms"}</span>
+        </span>
       </div>
-      <div className="p-4">
-        <div className="text-[18px] font-semibold">Your cart</div>
-        {p.page === "cart-broken" ? (
-          <div className="mt-3 rounded-md border border-[#f3c1c1] bg-[#fff4f4] p-3 font-mono text-[11.5px] text-[#b42318]">
-            <div className="font-semibold">Unhandled Runtime Error</div>
-            <div className="mt-1">TypeError: items.reduce is not a function</div>
-            <div className="mt-2 text-[#9a5a5a]">src/cart/total.ts (13:16)</div>
-          </div>
-        ) : (
-          <div className="mt-3 rounded-lg border p-4 text-[13px]" style={{ borderColor: c.line, background: c.card }}>
-            <div style={{ color: c.mut }}>Your cart is empty.</div>
-            <div className="mt-3 flex justify-between font-semibold"><span>Subtotal</span><span>$0.00</span></div>
-            <div className="mt-3 rounded-md text-center py-2 text-[12px] font-semibold" style={{ background: dark ? "#e8e8e8" : "#1b1b1b", color: dark ? "#111" : "#fff" }}>Browse products</div>
-          </div>
-        )}
-      </div>
+      {rows.map(([c, r, st]) => (
+        <div key={c} className="flex justify-between px-4 py-2 border-b border-[#f3f3f3]"><span><b>{c}</b> <span className="text-[#666]">{r}</span></span><span className="text-[#666]">{st}</span></div>
+      ))}
     </div>
   );
 }
@@ -198,12 +223,11 @@ const tab = (id: number, project: string, key?: string, shown = 0): Tab => ({
   id, project, lines: key ? SCRIPTS[key] : [], shown, seen: false, pvReady: false, t0: id * 3,
 });
 
-// The demo opens mid-action: three agents already working, the first one has the broken cart up in the preview.
-const START: [string, string, number][] = [["storefront", "storefront:fix", 4], ["storefront", "storefront:dark", 3], ["trip-planner", "trip-planner", 2]];
+// The demo opens mid-action: four agents already working, the first one timing the slow page in the preview.
+const START: [string, string, number][] = [["understudy", "understudy:perf", 4], ["understudy", "understudy:export", 3], ["latch", "latch", 2], ["paper-alpha", "paper-alpha", 1]];
 const startTabs = () => START.map(([p, k, n], i) => tab(i + 1, p, k, n));
 const startPvs = (): Record<string, PV> => ({
-  storefront: { url: "localhost:3000/cart", page: "cart-broken" },
-  "trip-planner": { url: "localhost:5173/trip/lisbon", page: "map-drift" },
+  understudy: { url: "localhost:3000/applications", page: "apps-slow" },
 });
 
 export default function DeckApp({ height = 560 }: { height?: number }) {
@@ -214,6 +238,7 @@ export default function DeckApp({ height = 560 }: { height?: number }) {
   const [query, setQuery] = useState("");
   const [msg, setMsg] = useState("");
   const [phone, setPhone] = useState(false);
+  const [side, setSide] = useState(false); // projects sidebar starts collapsed (his call, 17 Dec 2026)
   const [pvs, setPvs] = useState<Record<string, PV>>(startPvs);
   // Only plays while it is actually on screen, and starts over each time it comes into view, so a demo
   // that was preloaded off-screen opens on the action instead of on a finished transcript.
@@ -266,7 +291,7 @@ export default function DeckApp({ height = 560 }: { height?: number }) {
     setTabs((ts) => ts.map((t) => (t.id === id && t.shown >= t.lines.length ? { ...t, seen: true, pvReady: false } : t.id === id ? { ...t, pvReady: false } : t)));
   };
   const open = (project: string) => {
-    const key = project === "notes-api" && !tabs.some((t) => t.project === "notes-api") ? "notes-api" : undefined;
+    const key = project === "watcher" && !tabs.some((t) => t.project === "watcher") ? "watcher" : undefined;
     const t = make(project, key);
     setTabs((ts) => [...ts, t]);
     setActive(t.id);
@@ -305,12 +330,13 @@ export default function DeckApp({ height = 560 }: { height?: number }) {
   return (
     <div ref={root} className="flex flex-col text-[#cccccc] select-none" style={{ height, background: "#1e1e1e", fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
       <div className="h-7 flex items-center px-3 text-[11.5px] bg-[#1f1f1f] border-b border-[#2b2b2b] flex-shrink-0">
+        <button onClick={() => setSide((o) => !o)} className={`mr-2 -ml-1 p-0.5 rounded hover:bg-white/10 ${side ? "text-white" : "text-[#9d9d9d]"}`} title={side ? "Hide projects" : "Show projects"} aria-label="Toggle projects sidebar"><PanelLeft size={13} /></button>
         <b className="mr-2 text-white">Deck</b>
         <span className="text-[#9d9d9d] truncate">C:\Users\you\projects\{cur?.project ?? ""}</span>
         <button onClick={replay} className="ml-auto flex items-center gap-1 text-[#6a6a6a] hover:text-white" title="Restart the demo"><RotateCw size={11} /> replay</button>
       </div>
       <div className="flex flex-1 min-h-0">
-        <aside className="w-[150px] flex-none bg-[#181818] border-r border-[#2b2b2b] flex flex-col">
+        {side && <aside className="w-[150px] flex-none bg-[#181818] border-r border-[#2b2b2b] flex flex-col">
           <div className="px-3 pt-2.5 pb-2 text-[10px] tracking-wider text-[#9d9d9d]">PROJECTS</div>
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search…" className="mx-2.5 mb-2 rounded bg-[#313131] border border-[#3c3c3c] px-2 py-1 text-[11.5px] outline-none placeholder:text-[#6a6a6a]" />
           <div className="flex-1 overflow-auto">
@@ -322,7 +348,7 @@ export default function DeckApp({ height = 560 }: { height?: number }) {
               </button>
             ))}
           </div>
-        </aside>
+        </aside>}
         <div className="flex-1 min-w-0 flex flex-col">
           <div className="flex bg-[#181818] border-b border-[#2b2b2b] overflow-x-auto flex-shrink-0">
             {tabs.map((t) => {
@@ -367,7 +393,7 @@ export default function DeckApp({ height = 560 }: { height?: number }) {
           </div>
           <div className={`flex-1 min-h-0 relative ${phone ? "bg-[#111] flex justify-center py-3" : "bg-white"}`}>
             {page?.page ? (
-              <div key={`${page.page}${page.dark}`} className={`${phone ? "w-[62%] rounded-xl overflow-hidden shadow-[0_0_0_1px_#333,0_10px_40px_rgba(0,0,0,.6)]" : "absolute inset-0"}`}>
+              <div key={`${page.page}${page.flag}`} className={`${phone ? "w-[62%] rounded-xl overflow-hidden shadow-[0_0_0_1px_#333,0_10px_40px_rgba(0,0,0,.6)]" : "absolute inset-0"}`}>
                 <Page p={page} />
               </div>
             ) : (
@@ -390,6 +416,7 @@ export default function DeckApp({ height = 560 }: { height?: number }) {
 
 /** What "Start" shows for a project whose agent hasn't opened a page yet. */
 const SCRIPTS_FOR_START: Record<string, PV> = {
-  storefront: { url: "localhost:3000/cart", page: "cart-broken" },
-  "trip-planner": { url: "localhost:5173/trip/lisbon", page: "map-drift" },
+  understudy: { url: "localhost:3000/applications", page: "apps-slow" },
+  "paper-alpha": { url: "localhost:3000/", page: "funds" },
+  watcher: { url: "localhost:8765/", page: "watcher-leak" },
 };

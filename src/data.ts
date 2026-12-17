@@ -68,9 +68,9 @@ export const projects: Project[] = [
     ],
   },
   {
-    name: "Hearth",
-    url: "/hearth-demo/index.html",
-    urlLabel: "Full screen",
+    name: "Claude clone",
+    url: "https://claude-clone-demo.vercel.app/chat.html",
+    urlLabel: "claude-clone-demo.vercel.app",
     stack: ["Node.js", "Claude Code CLI", "Server-sent events", "Git worktrees", "Playwright", "Vanilla JS"],
     bullets: [
       "My own Claude and Claude Code in one web app, running on my Claude plan instead of an API key",
@@ -167,7 +167,7 @@ export const skills = [
 export const taglines: Record<string, string> = {
   Understudy: "A fully autonomous job applier. It finds roles that fit, answers every question, and submits for you.",
   Tarrow: "An AI assistant that interviews you about your goals, then works toward them with you.",
-  Hearth: "My own Claude and Claude Code, rebuilt from scratch as a web app that runs on my Claude plan.",
+  "Claude clone": "My own Claude and Claude Code, rebuilt from scratch as a web app that runs on my Claude plan.",
   Deck: "Run many Claude Code agents in parallel: every project on the left, its agents as tabs on top.",
   FounderTube: "YouTube without the algorithm, inspired by Andrej Karpathy: 39,000+ videos real people recommended on Hacker News.",
   Bookshelf: "A personal ebook library and reader that remembers your page on every device.",

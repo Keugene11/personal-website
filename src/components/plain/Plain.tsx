@@ -14,7 +14,7 @@ const SHOT: Record<string, string> = {
   Understudy: "/shots/understudy.jpg",
   Tarrow: "/shots/tarrow.jpg",
   Deck: "/shots/deck.jpg",
-  Hearth: "/shots/hearth.jpg",
+  "Claude clone": "/shots/claude-clone.jpg",
   FounderTube: "/shots/foundertube.jpg",
   Watcher: "/shots/watcher-poster.jpg",
   "Paper Alpha": "/shots/paperalpha.jpg",
@@ -159,7 +159,7 @@ function Proj({ p, index }: { p: Project; index: number }) {
             gate
             boot
             name={p.name}
-            vw={p.name === "Deck" ? 760 : p.name === "Hearth" ? 1100 : undefined}
+            vw={p.name === "Deck" ? 760 : p.name === "Claude clone" ? 1100 : undefined}
             className="absolute inset-0 bg-white"
             tabClass="text-[13px] text-[#666] hover:bg-black/5"
             activeTabClass="text-[13px] bg-[#1B1B1B] text-white"

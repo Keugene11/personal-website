@@ -49,12 +49,17 @@
   HTMLElement.prototype.focus = function (o) { if (document.hasFocus()) focus.call(this, { ...(o || {}), preventScroll: true }); };
 
   // in-page routing: the app uses /c/<id> paths; inside the demo they never touch the real URL bar
-  let path = "/c/" + (F.scenarios.find((s) => s.mode === "code") || F.scenarios[0]).id;
-  try { const q = new URLSearchParams(location.search).get("c"); if (q) path = "/c/" + q; } catch {}
+  // Opens on an empty new chat (?mode=code for an empty Code screen); ?c=<id> opens a recorded session.
+  let path = "/", startMode = "chat";
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get("c")) path = "/c/" + q.get("c");
+    if (q.get("mode") === "code") startMode = "code";
+  } catch {}
   window.__demoPath = () => path;
   const push = history.pushState.bind(history);
   history.pushState = (s, t, u) => { if (typeof u === "string" && /^\/(c|crew)\//.test(u) || u === "/") { path = u; return; } push(s, t, u); };
-  try { if (/^\/c\//.test(path)) localStorage.mode = (F.scenarios.find((s) => "/c/" + s.id === path) || {}).mode || localStorage.mode; } catch {}
+  try { localStorage.mode = /^\/c\//.test(path) ? (F.scenarios.find((s) => "/c/" + s.id === path) || {}).mode || startMode : startMode; } catch {}
 
   // ---- event streams ----
   const busListeners = new Set();

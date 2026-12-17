@@ -12,7 +12,9 @@ const UBASE = "https://understudy.live";
 // Every demo opens in its app's dark theme (his call, 15 Dec 2026). Each app reads ?theme=dark before first paint
 // and keeps it like a toggle. Understudy's signed-in views go through /api/demo/enter, so the param rides inside `next`.
 const dark = (url: string) => url + (url.includes("?") ? "&" : "?") + "theme=dark";
-const uapp = (path: string) => `${UBASE}/api/demo/enter?next=${encodeURIComponent(dark(path))}`;
+const light = (url: string) => url + (url.includes("?") ? "&" : "?") + "theme=light";
+// Understudy opens light (his call, 17 Dec 2026). The theme is saved like a toggle, so it is passed explicitly.
+const uapp = (path: string) => `${UBASE}/api/demo/enter?next=${encodeURIComponent(light(path))}`;
 
 export type DemoView = { label: string; url?: string; deck?: true; watcher?: true; video?: string; image?: string; poster?: string; note?: string };
 /** Every project's real, live views. Deck is a desktop app, so it gets its in-page replica. */
@@ -22,11 +24,16 @@ export const DEMOS: Record<string, DemoView[]> = {
     // One application opened: every question the employer asked and what Understudy answered.
     { label: "Answers", url: uapp("/applications/4bfa42d0-4a8a-4c99-898f-52d3e4ab29f2") },
     { label: "Reach out", url: uapp("/posts") },
-    { label: "Landing", url: dark(`${UBASE}/home?guest=1`) },
+    { label: "Landing", url: light(`${UBASE}/home?guest=1`) },
   ],
-  Tarrow: [{ label: "Chat", url: dark("https://tarrow.vercel.app") }],
+  // Tarrow and Bookshelf open light (his call, 17 Dec 2026). Tarrow's app pages need sign-in, so only these load signed out.
+  Tarrow: [
+    { label: "Chat", url: light("https://tarrow.vercel.app") },
+    { label: "Pricing", url: light("https://tarrow.vercel.app/pricing") },
+    { label: "Sign up", url: light("https://tarrow.vercel.app/signup") },
+  ],
   Deck: [{ label: "Deck", deck: true }],
-  Bookshelf: [{ label: "My shelf", url: dark("https://bookshelf-demo-ten.vercel.app") }],
+  Bookshelf: [{ label: "My shelf", url: light("https://bookshelf-demo-ten.vercel.app") }],
   FounderTube: [{ label: "Watch", url: dark("https://foundertube-hazel.vercel.app") }],
   "Paper Alpha": [{ label: "Funds", url: dark("https://paper-alpha-ten.vercel.app") }],
   "AI Buildout Watchlist": [{ label: "Live prices", url: dark("https://salp-watch-public.vercel.app") }],
@@ -41,16 +48,22 @@ export const DEMOS: Record<string, DemoView[]> = {
     { label: "Live on me", watcher: true },
     { label: "Recording", video: "/watcher-demo.mp4", poster: "/watcher-poster.jpg" },
   ],
-  // Hearth runs on one person's Claude plan, so visitors get its real frontend on a fake in-page backend that
-  // replays recorded sessions (built by hearth/tools/demo/build.mjs).
-  Hearth: [{ label: "Hearth", url: "/hearth-demo/index.html" }],
+  // Claude clone (his call, 17 Dec 2026): the claude.ai rebuild (frontend_god/clones/claude, deployed as claude-clone-demo),
+  // opening on an empty chat in dark, plus its landing and pricing pages. The Claude Code tab is Hearth's real frontend
+  // relabeled Claude, on a fake in-page backend replaying a recorded session (hearth/tools/demo/build.mjs).
+  "Claude clone": [
+    { label: "Chat", url: "https://claude-clone-demo.vercel.app/chat.html" },
+    { label: "Landing", url: "https://claude-clone-demo.vercel.app/" },
+    { label: "Pricing", url: "https://claude-clone-demo.vercel.app/pricing.html" },
+    { label: "Claude Code", url: "/hearth-demo/index.html?c=17a80287-b8c4-402b-be5f-81bc6c044a19" },
+  ],
   Daily: [{ label: "Plan a day", url: "https://getdaily.live" }],
 };
 
 /** Projects shown as two screens side by side instead of tabs: the public site and the signed-in app. */
 export const SPLIT: Record<string, DemoView[]> = {
   Understudy: [
-    { label: "Landing", url: dark(`${UBASE}/home?guest=1`), note: "public site" },
+    { label: "Landing", url: light(`${UBASE}/home?guest=1`), note: "public site" },
     { label: "App", url: uapp("/applications"), note: "demo account · read-only" },
   ],
 };

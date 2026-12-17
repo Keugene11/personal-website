@@ -312,7 +312,7 @@ function pickHow(dir) {
     <div class="how">
       <button data-how="folder"><span class="hi-ic">${icon("terminal")}</span><b>One agent, in this folder</b><small>Edits land in your folder right away, like Claude Code. The workbench shows the diff and a live preview.</small></button>
       <button data-how="isolated"><span class="hi-ic">${icon("git-branch")}</span><b>One agent, isolated copy</b><small>Works in its own git worktree with its own dev server. Test it, then apply it to your folder or throw it away.</small></button>
-      <button data-how="crew"><span class="hi-ic">${icon("users")}</span><b>A crew</b><small>A lead splits the goal, agents build in parallel worktrees and talk on a team board, and Hearth merges them for you to test.</small></button>
+      <button data-how="crew"><span class="hi-ic">${icon("users")}</span><b>A crew</b><small>A lead splits the goal, agents build in parallel worktrees and talk on a team board, and Claude merges them for you to test.</small></button>
     </div>
     <div class="err" id="direrr" hidden></div>
     <button class="linkbtn" id="backPick">${icon("arrow-left")}Pick another folder</button></div>`;
@@ -622,7 +622,7 @@ function agentColor(name) {
   const i = names.indexOf(name);
   return AGENT_COLORS[(i >= 0 ? i : [...name].reduce((s, ch) => s + ch.charCodeAt(0), 0)) % AGENT_COLORS.length];
 }
-const STATUS_TEXT = { draft: "Waiting for a goal", planning: "Lead is planning", working: "Agents are building", merging: "Merging branches", integrating: "Resolving conflicts", ready: "Merged · ready to test", applied: "Applied to your folder", paused: "Paused (Hearth restarted)", error: "Needs attention" };
+const STATUS_TEXT = { draft: "Waiting for a goal", planning: "Lead is planning", working: "Agents are building", merging: "Merging branches", integrating: "Resolving conflicts", ready: "Merged · ready to test", applied: "Applied to your folder", paused: "Paused (Claude restarted)", error: "Needs attention" };
 
 function paintCrew(first) {
   const k = state.crew; if (!k) return;
@@ -896,7 +896,7 @@ function paintPreview(force) {
     } else frame.parentElement.className = `vp ${state.viewport}`;
   } else if (!url || s !== "ready") {
     const info = st?.info;
-    stage.innerHTML = `<div class="pv-empty">${s === "none" || (!info && s === "off") ? `${icon("monitor-off")}<p>No app to boot here.</p><small>Hearth looks for a <span class="mono">dev</span> or <span class="mono">start</span> script, or an <span class="mono">index.html</span>, in the folder and in <span class="mono">web/</span>, <span class="mono">app/</span>, <span class="mono">frontend/</span>. You can also type a URL above.</small>`
+    stage.innerHTML = `<div class="pv-empty">${s === "none" || (!info && s === "off") ? `${icon("monitor-off")}<p>No app to boot here.</p><small>Claude looks for a <span class="mono">dev</span> or <span class="mono">start</span> script, or an <span class="mono">index.html</span>, in the folder and in <span class="mono">web/</span>, <span class="mono">app/</span>, <span class="mono">frontend/</span>. You can also type a URL above.</small>`
       : s === "error" ? `${icon("triangle-alert")}<p>${esc(st.error || "The dev server stopped.")}</p><pre>${esc((st.log || "").slice(-2500))}</pre>`
       : `<span class="spin"></span><p>${esc(st?.note || label + "…")}</p><small class="mono">${esc(info ? `${info.pm || ""} run ${info.script || ""}${info.sub ? "  (in " + info.sub + "/)" : ""}` : "")}</small><pre>${esc((st?.log || "").slice(-1200))}</pre>`}</div>`;
     if (s === "installing" || s === "booting") { clearTimeout(state._pvPoll); state._pvPoll = setTimeout(async () => { if (state.target?.id !== c.id || state.tab !== "preview") return; state.preview = await api(`/api/convos/${c.id}/preview`).catch(() => state.preview); paintPreview(); }, 1500); }
@@ -926,7 +926,7 @@ async function refreshChanges(countOnly) {
   $("#chgCount").textContent = d.files?.length ? String(d.files.length) : "";
   if (countOnly || state.tab !== "changes") return;
   const el = $("#chg"); if (!el) return;
-  if (d.noGit) { el.innerHTML = `<div class="pv-empty">${icon("git-branch")}<p>Not a git repo.</p><small>Hearth diffs against git, so run <span class="mono">git init</span> in this folder to see changes here.</small></div>`; return paintIcons(); }
+  if (d.noGit) { el.innerHTML = `<div class="pv-empty">${icon("git-branch")}<p>Not a git repo.</p><small>Claude diffs against git, so run <span class="mono">git init</span> in this folder to see changes here.</small></div>`; return paintIcons(); }
   if (d.error) { el.innerHTML = `<div class="errline">${icon("circle-alert")}<span>${esc(d.error)}</span></div>`; return paintIcons(); }
   // Lockfiles, build output and minified bundles are noise: they go in a quiet group at the end.
   const NOISE = /(^|\/)(pnpm-lock\.yaml|package-lock\.json|yarn\.lock|bun\.lockb|Cargo\.lock|poetry\.lock|uv\.lock|next-env\.d\.ts|tsconfig\.tsbuildinfo)$|(^|\/)(\.next|dist|build|out|node_modules|\.turbo|coverage)\/|\.min\.(js|css)$|\.map$/;
