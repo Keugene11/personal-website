@@ -68,3 +68,13 @@ html.pl-lock { overflow: hidden; }
 .dbg button:disabled { opacity: .4; cursor: default; }
 .dbg-row { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 10px 0 6px; }
 .dbg-hint { margin: 0 !important; padding: 6px 10px 8px; color: #888; font-size: 11px; }
+
+/* Inline text editor (dev server only, see components/plain/Editor.tsx) */
+.ed-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 16px; z-index: 200; display: flex; gap: 10px; align-items: center; max-width: calc(100vw - 32px);
+  background: #1B1B1B; color: #fff; padding: 6px 8px 6px 12px; font: 13px/1.4 ui-sans-serif, system-ui, sans-serif; box-shadow: 0 8px 30px rgba(0,0,0,.18); }
+.ed-bar span { color: #bbb; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-bar button { font: inherit; background: #fff; color: #1B1B1B; border: 0; padding: 3px 10px; cursor: pointer; white-space: nowrap; }
+.ed-bar button:disabled { opacity: .5; }
+.ed-on .pl main :is(h1,h2,h3,p,li,a,footer,span):not(:has(*)):hover { outline: 1px dashed #1A47C4; outline-offset: 2px; cursor: text; }
+.ed-on .pl main [contenteditable="plaintext-only"] { outline: 2px solid #1A47C4; outline-offset: 2px; background: #EEF2FF; }
+.pl .ed-saving { opacity: .5; }

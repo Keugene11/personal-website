@@ -5,6 +5,7 @@ import { EMAIL_B64, projects, taglines, type Project } from "@/data";
 import { DemoTabs, DEMOS } from "@/app/lab/_ui/demo";
 import { demo as demoState, params, setDemo, setLocked, slug, useStore } from "./store";
 import Debug from "./Debug";
+import Editor from "./Editor";
 
 // Plain (13 Dec 2026): one column, serif, real links, a small screenshot per project.
 // Picked from the site-variants lab (Projects/site-variants, variant 5).
@@ -185,6 +186,7 @@ export default function Plain() {
         <footer>Last updated December 2026.</footer>
       </main>
       <Debug />
+      {process.env.NODE_ENV === "development" && <Editor />}
     </div>
   );
 }
