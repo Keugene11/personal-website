@@ -132,7 +132,8 @@ function Proj({ p, index }: { p: Project; index: number }) {
         <img src={SHOT[p.name]} alt="" loading="lazy" />
       </a>
       <div>
-        <h3><a href={p.url}>{p.name}</a></h3>
+        {/* The name toggles the description ("More") instead of leaving for the site (his call, 17 Dec 2026). */}
+        <h3><a href={p.url} aria-expanded={more} onClick={(e) => { e.preventDefault(); setMore((o) => !o); }}>{p.name}</a></h3>
         <p>{taglines[p.name] ?? p.bullets[0]}</p>
         {fact && <p className="fact">{fact.replace(/\.$/, "")}.</p>}
         <div className="row">
