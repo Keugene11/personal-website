@@ -104,9 +104,11 @@ export function useNear<T extends HTMLElement>(margin = "300px") {
  * or carousel can own the drag until the visitor focuses the demo.
  */
 export function Embed({
-  view, boot = true, interactive = true, vw = 900, placeholder, onLoad,
+  view, boot = true, interactive = true, vw = 900, placeholder, onLoad, desktop = false,
 }: {
   view: DemoView; boot?: boolean; interactive?: boolean; vw?: number; placeholder?: React.ReactNode; onLoad?: () => void;
+  /** On a phone, show the desktop layout scaled down (the "Desktop view" toggle) instead of the app's own mobile width. */
+  desktop?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -125,7 +127,7 @@ export function Embed({
   // so a small card shows the real desktop layout instead of a cramped reflow.
   // On a phone-sized box, web apps render at the box's own width (they're responsive) instead of a 900px desktop
   // shrunk to ~40%, which was unreadable (his call, 21 Dec 2026). Deck's and Watcher's replicas are desktop-only, so they still scale.
-  const fit = size.w > 0 && size.w < 600 && !view.deck && !view.watcher ? size.w : vw;
+  const fit = !desktop && size.w > 0 && size.w < 600 && !view.deck && !view.watcher ? size.w : vw;
   const s = size.w ? Math.min(1, size.w / fit) : 1;
   const w = size.w / s, h = size.h / s;
 
@@ -210,6 +212,8 @@ export function DemoTabs({ name, views: given, boot, interactive, vw, className 
 }) {
   const views = given ?? DEMOS[name] ?? [];
   const [i, setI] = useState(0);
+  // Phones get a "Desktop view" toggle: a framed app can't be pinch-zoomed out, so this is the zoom-out (his call, 21 Dec 2026).
+  const [desktop, setDesktop] = useState(false);
   // Every tab stays mounted once loaded, and the others preload in the background shortly after the first, so
   // switching tabs is instant instead of re-booting the app (his call, 17 Dec 2026).
   const [mounted, setMounted] = useState<Set<number>>(() => new Set([0]));
@@ -238,17 +242,20 @@ export function DemoTabs({ name, views: given, boot, interactive, vw, className 
   if (!views.length) return null;
   return (
     <div className={`flex flex-col min-h-0 ${className}`}>
-      {views.length > 1 && (
-        <div className="flex gap-1 p-1.5 overflow-x-auto shrink-0">
-          {views.map((v, k) => (
-            <button key={v.label} onClick={() => setI(k)} className={`${k === i ? activeTabClass ?? "bg-black text-white" : tabClass ?? "text-neutral-500 hover:text-black"} whitespace-nowrap text-[11px] px-2.5 py-1 rounded-md transition-colors`}>{v.label}</button>
-          ))}
-        </div>
-      )}
+      <div className={`${views.length > 1 ? "flex" : "flex min-[600px]:hidden"} items-center gap-1 p-1.5 overflow-x-auto shrink-0`}>
+        {views.length > 1 && views.map((v, k) => (
+          <button key={v.label} onClick={() => setI(k)} className={`${k === i ? activeTabClass ?? "bg-black text-white" : tabClass ?? "text-neutral-500 hover:text-black"} whitespace-nowrap text-[11px] px-2.5 py-1 rounded-md transition-colors`}>{v.label}</button>
+        ))}
+        <button
+          onClick={() => setDesktop((d) => !d)}
+          aria-pressed={desktop}
+          className={`${tabClass ?? "text-neutral-500"} min-[600px]:hidden ml-auto shrink-0 whitespace-nowrap text-[11px] px-2.5 py-1 rounded-md border border-black/15`}
+        >{desktop ? "Phone view" : "Desktop view"}</button>
+      </div>
       <div ref={wrap} className="relative flex-1 min-h-0">
         {views.map((v, k) => mounted.has(k) && (
           <div key={v.label} className="absolute inset-0" style={{ visibility: k === i ? "visible" : "hidden" }} aria-hidden={k !== i}>
-            <Embed view={v} boot={boot} interactive={interactive} vw={vw} placeholder={placeholder} />
+            <Embed view={v} boot={boot} interactive={interactive} vw={vw} placeholder={placeholder} desktop={desktop} />
           </div>
         ))}
         {gate && scrolling && !engaged && <div aria-hidden className="absolute inset-0" />}
