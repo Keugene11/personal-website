@@ -24,6 +24,31 @@ const SHOT: Record<string, string> = {
 // These projects' first bullet just restates the tagline, so it's skipped.
 const KEEP_FIRST = new Set(["Paper Alpha"]);
 
+// "Desktop site" on phones (his call, 21 Dec 2026): a phone can't pinch-zoom out past the page width, so this lays the
+// whole page out at desktop width (like the browser's "request desktop site"); pinch in from there. Remembered per device.
+const DESKTOP_W = 1100;
+function applyViewport(desktop: boolean) {
+  const m = document.querySelector('meta[name="viewport"]');
+  m?.setAttribute("content", desktop ? `width=${DESKTOP_W}` : "width=device-width, initial-scale=1");
+}
+function DesktopToggle() {
+  const [on, setOn] = useState(false);
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const saved = localStorage.getItem("desktop-site") === "1";
+    setPhone(saved || screen.width < 600);
+    if (saved) { setOn(true); applyViewport(true); }
+  }, []);
+  if (!phone) return null;
+  return (
+    <a href="#" style={{ whiteSpace: "nowrap" }} onClick={(e) => {
+      e.preventDefault();
+      const next = !on; setOn(next); applyViewport(next);
+      if (next) localStorage.setItem("desktop-site", "1"); else localStorage.removeItem("desktop-site");
+    }}>{on ? "phone site" : "desktop site"}</a>
+  );
+}
+
 function Email() {
   const [email, setEmail] = useState<string | null>(null);
   return email ? (
@@ -196,6 +221,7 @@ export default function Plain() {
           <a href="https://github.com/Keugene11" target="_blank" rel="noopener noreferrer">github</a>
           <a href="https://www.linkedin.com/in/keugene-lee-286246268/" target="_blank" rel="noopener noreferrer">linkedin</a>
           <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">resume</a>
+          <DesktopToggle />
         </p>
         {intro.map((t) => <p key={t} className="intro">{t}</p>)}
         <IntroAdd />
