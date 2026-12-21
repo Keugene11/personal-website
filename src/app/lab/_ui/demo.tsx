@@ -123,7 +123,10 @@ export function Embed({
   const local = Boolean(view.deck || view.watcher || view.video || view.image);
   // Everything, Deck's replica included, lays out at a desktop width and scales down to the box,
   // so a small card shows the real desktop layout instead of a cramped reflow.
-  const s = size.w ? Math.min(1, size.w / vw) : 1;
+  // On a phone-sized box, web apps render at the box's own width (they're responsive) instead of a 900px desktop
+  // shrunk to ~40%, which was unreadable (his call, 21 Dec 2026). Deck's and Watcher's replicas are desktop-only, so they still scale.
+  const fit = size.w > 0 && size.w < 600 && !view.deck && !view.watcher ? size.w : vw;
+  const s = size.w ? Math.min(1, size.w / fit) : 1;
   const w = size.w / s, h = size.h / s;
 
   return (

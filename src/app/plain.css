@@ -48,6 +48,8 @@ html.pl-lock { overflow: hidden; }
   .pl main { padding-top: 44px; }
   .pl .proj { grid-template-columns: 1fr; gap: 12px; }
   .pl .proj img { width: 100%; }
+  /* Phone: demos run full-bleed at their own mobile layout, tall enough to use. */
+  .pl .demo { height: 78vh; margin: 0 -20px; border-left: 0; border-right: 0; }
 }
 
 /* Debug menu (?debug=1). Fixed bottom-right, mono, out of the page's serif. */
