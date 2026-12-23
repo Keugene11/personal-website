@@ -37,6 +37,12 @@ export const DEMOS: Record<string, DemoView[]> = {
   FounderTube: [{ label: "Watch", url: dark("https://foundertube-hazel.vercel.app") }],
   "Paper Alpha": [{ label: "Funds", url: dark("https://paper-alpha-ten.vercel.app") }],
   "AI Buildout Watchlist": [{ label: "Live prices", url: dark("https://salp-watch-public.vercel.app") }],
+  // Unofficial Godel Terminal rebuild. ?w= opens a window; the first load of the bond screens can take a while.
+  "Godel Lab": [
+    { label: "World Bonds", url: "https://godel-lab.vercel.app/?w=WB&look=claude&mode=dark" },
+    { label: "Brazil", url: "https://godel-lab.vercel.app/?w=BRGV&look=claude&mode=dark" },
+    { label: "Fund holdings", url: "https://godel-lab.vercel.app/?w=HLDR:VFIAX&look=claude&mode=dark" },
+  ],
   Otto: [
     { label: "Try Otto", url: "https://cluely-delta.vercel.app/demo" },
     { label: "Landing", url: "https://cluely-delta.vercel.app" },
