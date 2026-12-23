@@ -70,6 +70,20 @@ export const projects: Project[] = [
     ],
   },
   {
+    name: "Godel Lab",
+    url: "https://godel-lab.vercel.app",
+    urlLabel: "godel-lab.vercel.app",
+    demoHeight: 560,
+    demos: [{ label: "World Bonds", url: "https://godel-lab.vercel.app/?w=WB" }],
+    stack: ["Next.js 16", "React 19", "TypeScript", "Lightweight Charts", "SEC EDGAR", "Yahoo Finance"],
+    bullets: [
+      "Unofficial prototype of three things Godel Terminal doesn't have: global sovereign debt, Brazilian debt and mutual funds",
+      "Adds three things Godel Terminal doesn't have yet: world government bonds, Brazilian debt and mutual funds",
+      "Brazil screen with fixed, real and implied inflation curves, 30 bonds and election events marked on the chart",
+      "The rebuilt terminal around them runs 57 of the 89 commands in Godel's help list on free, delayed data",
+    ],
+  },
+  {
     name: "Claude clone",
     url: "https://claude-clone-demo.vercel.app/chat.html",
     urlLabel: "claude-clone-demo.vercel.app",
@@ -164,6 +178,7 @@ export const taglines: Record<string, string> = {
   Tarrow: "An AI assistant that interviews you about your goals and gives you life advice to help you reach your goals",
   "Claude clone": "A 1-1 clone of Claude, including landing pages, the Claude Chat, etc, chat feature is fully functional",
   Deck: "Runs multiple Claude Code sessions in the terminal, in parallel",
+  "Godel Lab": "An unofficial rebuild of the Godel finance terminal with bond and mutual fund screens added",
   FounderTube: "YouTube clone focused on startup and founder content, heavily inspired by Andrej Karpathy's HackerTube",
   Bookshelf: "An ebook library that automatically saves the page of books I read",
   "Paper Alpha": "Sixteen paper stock funds representing various strategies and given $100,000 to trade",
