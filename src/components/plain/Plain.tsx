@@ -226,7 +226,7 @@ export default function Plain() {
         {intro.map((t) => <p key={t} className="intro">{t}</p>)}
         <IntroAdd />
 
-        <h2>Things I&apos;ve built</h2>
+        <h2>Projects</h2>
         {projects.map((p, i) => <Proj key={p.name} p={p} index={i} />)}
 
         <footer>Last updated December 2026.</footer>
