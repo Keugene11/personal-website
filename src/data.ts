@@ -77,10 +77,10 @@ export const projects: Project[] = [
     demos: [{ label: "World Bonds", url: "https://godel-lab.vercel.app/?w=WB" }],
     stack: ["Next.js 16", "React 19", "TypeScript", "Lightweight Charts", "SEC EDGAR", "Yahoo Finance"],
     bullets: [
-      "Unofficial prototype of three things Godel Terminal doesn't have: global sovereign debt, Brazilian debt and mutual funds",
-      "Adds three things Godel Terminal doesn't have yet: world government bonds, Brazilian debt and mutual funds",
+      "Unofficial prototype of global sovereign debt, Brazilian debt and mutual funds inside a rebuilt Godel Terminal running 58 of its 89 commands on free, delayed data",
+      "Adds world government bonds and debt: IMF forecasts and credit ratings for 115 countries, which Godel Terminal doesn't have yet",
       "Brazil screen with fixed, real and implied inflation curves, 30 bonds and election events marked on the chart",
-      "The rebuilt terminal around them runs 57 of the 89 commands in Godel's help list on free, delayed data",
+      "Private company lookup with valuation, revenue and fundraising history, with sources linked",
     ],
   },
   {
