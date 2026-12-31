@@ -58,8 +58,8 @@ export const projects: Project[] = [
     stack: ["Next.js", "React", "TypeScript", "Vercel Functions", "SEC EDGAR", "Yahoo Finance"],
     bullets: [
       "A finance terminal in the browser with global sovereign debt, Brazilian debt and mutual funds",
-      "Debt, deficits, credit ratings and repayment schedules side by side for each government",
-      "Search about 11,000 US mutual funds and ETFs and see which of them own a stock",
+      "DEBT to see global sovereign debt, US 10Y to see US 10Y yield prices, FSRC for mutual funds, PRIV for private companies and startups, PERP to see perpetual futures on private companies like OpenAI, Ramp, Cognition, etc",
+      "Live stock prices and improved stock graphs",
     ],
   },
   {
