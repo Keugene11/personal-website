@@ -62,7 +62,8 @@ const STAGGER = 1200;
 function useAutoBoot(name: string, index: number) {
   useEffect(() => {
     const mode = params().preload;
-    if (mode === "off") return;
+    // Not while editing: an app booting in a frame can take the cursor out of the box you're typing in.
+    if (mode === "off" || new URLSearchParams(location.search).get("edit") === "1") return;
     let t = 0;
     const go = () => { if (!demoState(name).boot) setDemo(name, { boot: true }); };
     const start = () => { t = window.setTimeout(go, mode === "all" ? 0 : 800 + index * STAGGER); };
@@ -156,7 +157,7 @@ function Proj({ p, index }: { p: Project; index: number }) {
         {/* The name toggles the description ("More") instead of leaving for the site (his call, 17 Dec 2026). */}
         <h3><a href={p.url} aria-expanded={more} onClick={(e) => { e.preventDefault(); setMore((o) => !o); }}>{p.name}</a></h3>
         <p>{taglines[p.name] ?? p.bullets[0]}</p>
-        {fact && <p className="fact">{fact.replace(/\.$/, "")}.</p>}
+        {fact && <p className="fact">{fact.replace(/\.$/, "") + "."}</p>}
         <div className="row">
           {hasDemo && <Toggle open={demo} onClick={() => setDemo(p.name, { boot: true, open: !demo })} onWarm={warm}>Try it</Toggle>}
           <Toggle open={more} onClick={() => setMore((o) => !o)}>More</Toggle>

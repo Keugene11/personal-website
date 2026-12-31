@@ -6,7 +6,8 @@ import { useEffect, useState, useSyncExternalStore } from "react";
  * Inline text editing, only on the local dev server (never shipped to visitors).
  * Click "Edit text" (or open /?edit=1, or press Ctrl+E), click any text, type:
  *  - Enter saves. On a bullet or paragraph, Enter also opens a new line below it.
- *  - Clearing a bullet or paragraph and saving deletes it. Esc cancels.
+ *  - Clearing a box keeps it there; leaving it empty puts the old text back. Esc cancels.
+ *  - To delete a bullet or paragraph, press Backspace again once it's empty. Undo brings it back.
  * Edits are written into src/data.ts (or Plain.tsx). Publish commits and pushes, which redeploys.
  */
 const SEL = "main :is(h1,h2,h3,p,li,a,footer,span)";
@@ -22,42 +23,75 @@ export function useEditMode() {
 }
 
 function leaf(el: Element | null): HTMLElement | null {
-  const t = el?.closest(SEL) as HTMLElement | null;
-  if (!t || t.closest(".ed-bar, button")) return null;
+  let t = el?.closest(SEL) as HTMLElement | null;
+  if (!t || t.closest(".ed-bar, .demo, button")) return null;
+  // A heading that is just a link: clicking beside the words still edits it.
+  if (t.tagName === "H3" && t.children.length === 1) t = t.children[0] as HTMLElement;
   if (t.children.length > 0 || !t.textContent?.trim()) return null;
   return t;
 }
 
-export async function post(body: object) {
-  const r = await fetch("/api/edit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  return r.json();
+// One request at a time, so two quick edits can't overwrite each other in the source file.
+let queue: Promise<unknown> = Promise.resolve();
+export function post(body: object) {
+  const next = queue.then(async () => {
+    const r = await fetch("/api/edit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    return r.json();
+  });
+  queue = next.catch(() => {});
+  return next;
 }
 
 let note: (s: string) => void = () => {};
 let bump: () => void = () => {};
 const clean = (s: string | null) => (s ?? "").replace(/\s+/g, " ").trim();
 
+// Puts the cursor where you clicked (the end of the text if that isn't inside el).
+function placeCaret(el: HTMLElement, at?: { x: number; y: number }) {
+  const sel = getSelection();
+  const pos = at && document.caretPositionFromPoint?.(at.x, at.y);
+  if (pos && el.contains(pos.offsetNode)) sel?.collapse(pos.offsetNode, pos.offset);
+  else { sel?.selectAllChildren(el); sel?.collapseToEnd(); }
+}
+
+type Finish = (text: string | null, viaEnter: boolean, remove: boolean) => void;
+
 // Makes el editable; calls finish(text | null) when you're done (null = cancelled).
-function editIn(el: HTMLElement, finish: (text: string | null, viaEnter: boolean) => void) {
+// canRemove: Backspace/Delete on the already empty box asks to delete it.
+function editIn(el: HTMLElement, finish: Finish, { at, canRemove = false }: { at?: { x: number; y: number }; canRemove?: boolean } = {}) {
+  // React keeps updating this exact text node, and the browser throws it away when you empty the box.
+  // So hold on to it and put it back when you're done, or the box stays blank from then on.
+  const node = el.firstChild as Text | null;
+  const before = el.textContent;
   el.contentEditable = "plaintext-only";
   el.focus();
-  const sel = getSelection();
-  sel?.selectAllChildren(el);
-  sel?.collapseToEnd();
+  placeCaret(el, at);
+  const empty = () => !clean(el.textContent);
+  const onInput = () => el.classList.toggle("ed-empty", empty());
   let enter = false;
-  const end = (keep: boolean) => {
+  const end = (keep: boolean, remove = false) => {
     el.removeEventListener("blur", onBlur);
     el.removeEventListener("keydown", onKey);
+    el.removeEventListener("input", onInput);
     el.removeAttribute("contenteditable");
-    finish(keep ? clean(el.textContent) : null, enter);
+    el.classList.remove("ed-empty");
+    const text = keep ? clean(el.textContent) : null;
+    if (node) {
+      node.data = (text && text !== clean(before) ? text : before) ?? "";
+      el.replaceChildren(node);
+    }
+    finish(text, enter, remove);
   };
   const onBlur = () => end(true);
   const onKey = (k: KeyboardEvent) => {
     if (k.key === "Enter" && !k.shiftKey) { k.preventDefault(); enter = true; end(true); }
     if (k.key === "Escape") { k.preventDefault(); end(false); }
+    // Not on key repeat: holding Backspace to clear a box must not go on to delete it.
+    if (canRemove && (k.key === "Backspace" || k.key === "Delete") && empty() && !k.repeat) { k.preventDefault(); end(true, true); }
   };
   el.addEventListener("blur", onBlur);
   el.addEventListener("keydown", onKey);
+  el.addEventListener("input", onInput);
 }
 
 // A temporary empty line after `after` (same kind of element). Typing in it adds a new list item.
@@ -124,25 +158,30 @@ export default function Editor() {
       if (el.isContentEditable || el.classList.contains("ed-new")) return;
       const original = clean(el.textContent);
       const isList = el.matches(LIST);
-      editIn(el, async (text, viaEnter) => {
-        if (text === null) { el.textContent = original; return; }
-        let anchor = original;
-        if (text !== original) {
-          if (!text && !isList) { el.textContent = original; return; }
+      const node = el.firstChild as Text;
+      editIn(el, async (text, viaEnter, remove) => {
+        if (text === null) return;
+        if (!text && !remove) { setMsg(isList ? "Left empty, so I kept the old text. To delete it, press Backspace again while it's empty." : "This one can't be empty, so I kept the old text."); return; }
+        if (remove || text !== original) {
           el.classList.add("ed-saving");
-          const r = await post(text ? { old: original, new: text } : { remove: original }).catch((err) => ({ ok: false, error: String(err) }));
+          const r = await post(remove ? { remove: original } : { old: original, new: text }).catch((err) => ({ ok: false, error: String(err) }));
           el.classList.remove("ed-saving");
-          if (!r.ok) { el.textContent = original; setMsg(r.error); return; }
+          if (!r.ok) { node.data = original; setMsg(r.error); return; }
           bump();
-          setMsg(text ? `Saved to ${r.file}` : "Deleted");
-          anchor = text;
+          setMsg(remove ? "Deleted. Undo brings it back." : `Saved to ${r.file}`);
         }
-        if (viaEnter && isList && text) newLineAfter(el, anchor);
-      });
+        if (viaEnter && isList && !remove) newLineAfter(el, text);
+      }, { at: { x: e.clientX, y: e.clientY }, canRemove: isList });
     };
     document.addEventListener("click", click, true);
     return () => document.removeEventListener("click", click, true);
   }, [on]);
+
+  const undo = async () => {
+    const r = await post({ undo: true }).catch((err) => ({ ok: false, error: String(err) }));
+    if (r.ok) setSaved((n) => Math.max(0, n - 1));
+    setMsg(r.ok ? "Undone" : r.error);
+  };
 
   const publish = async () => {
     setBusy(true);
@@ -158,7 +197,8 @@ export default function Editor() {
       {on ? (
         <>
           <b>Editing</b>
-          <span>{msg || "Click text to change it. Enter at the end of a bullet adds one below. Empty it to delete."}</span>
+          <span>{msg || "Click text to change it. Enter at the end of a bullet adds one below. Backspace on an empty one deletes it."}</span>
+          <button onClick={undo}>Undo</button>
           <button onClick={publish} disabled={busy}>Publish{saved ? ` (${saved})` : ""}</button>
           <button onClick={() => setMode(false)}>Done</button>
         </>

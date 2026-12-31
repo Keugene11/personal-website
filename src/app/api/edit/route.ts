@@ -13,6 +13,25 @@ const FILES = ["src/data.ts", "src/components/plain/Plain.tsx"];
 const run = promisify(execFile);
 const root = process.cwd();
 
+// What each write replaced, so Undo can put it back (kept while the dev server runs).
+const history: { file: string; before: string; after: string }[] = [];
+async function save(file: string, after: string) {
+  const before = await readFile(path.join(root, file), "utf8");
+  await writeFile(path.join(root, file), after);
+  history.push({ file, before, after });
+}
+
+async function undo() {
+  const last = history.pop();
+  if (!last) return { ok: false, error: "Nothing to undo." };
+  if ((await readFile(path.join(root, last.file), "utf8")) !== last.after) {
+    history.length = 0;
+    return { ok: false, error: `${last.file} was changed by something else, so I left it alone.` };
+  }
+  await writeFile(path.join(root, last.file), last.before);
+  return { ok: true, file: last.file };
+}
+
 // The same text can be written a few ways in source: plain, JS-string escaped, or JSX-escaped.
 function forms(s: string): string[] {
   const js = JSON.stringify(s).slice(1, -1);
@@ -20,27 +39,30 @@ function forms(s: string): string[] {
   return [...new Set([s, js, jsx])];
 }
 
-function count(hay: string, needle: string) {
-  let n = 0, i = 0;
-  while ((i = hay.indexOf(needle, i)) !== -1) { n++; i += needle.length; }
-  return n;
-}
-
 async function replace(oldText: string, newText: string) {
   // The page shows some lines with a period added (bullets stored without one), so also try without it.
   const tries: [string, string][] = [[oldText, newText]];
   if (oldText.endsWith(".")) tries.push([oldText.slice(0, -1), newText.replace(/\.$/, "")]);
   for (const [o, n] of tries) {
-    const hits: { file: string; src: string; form: string; index: number }[] = [];
-    for (const file of FILES) {
-      const src = await readFile(path.join(root, file), "utf8");
-      forms(o).forEach((form, index) => { for (let k = count(src, form); k > 0; k--) hits.push({ file, src, form, index }); });
+    // Whole strings first ("text" or >text<), so "godel-lab.vercel.app" isn't confused with the URL containing it.
+    let hits: { file: string; src: string; form: string; index: number; at: number }[] = [];
+    for (const whole of [true, false]) {
+      for (const file of FILES) {
+        const src = await readFile(path.join(root, file), "utf8");
+        forms(o).forEach((form, index) => {
+          for (let at = src.indexOf(form); at !== -1; at = src.indexOf(form, at + form.length)) {
+            const edges = (src[at - 1] ?? "") + (src[at + form.length] ?? "");
+            if (!whole || edges === '""' || edges === "><") hits.push({ file, src, form, index, at });
+          }
+        });
+      }
+      if (hits.length) break;
     }
     if (hits.length === 0) continue;
     if (hits.length > 1) return { ok: false, error: `"${o.slice(0, 40)}" appears ${hits.length} times in the source, so I don't know which one to change.` };
     const h = hits[0];
     const value = forms(n)[h.index] ?? n;
-    await writeFile(path.join(root, h.file), h.src.replace(h.form, () => value));
+    await save(h.file, h.src.slice(0, h.at) + value + h.src.slice(h.at + h.form.length));
     return { ok: true, file: h.file };
   }
   return { ok: false, error: "That text is generated (not written out in the source), so it can't be edited here." };
@@ -66,14 +88,14 @@ async function insertAfter(after: string, text: string) {
   const indent = lines[i].match(/^\s*/)![0];
   if (!lines[i].trimEnd().endsWith(",")) lines[i] = lines[i].trimEnd() + ",";
   lines.splice(i + 1, 0, `${indent}${JSON.stringify(text.trim())},`);
-  await writeFile(path.join(root, file), lines.join("\n"));
+  await save(file, lines.join("\n"));
   return { ok: true, file };
 }
 
 async function remove(text: string) {
   const { file, lines, i } = await findItem(text);
   lines.splice(i, 1);
-  await writeFile(path.join(root, file), lines.join("\n"));
+  await save(file, lines.join("\n"));
   return { ok: true, file };
 }
 
@@ -85,7 +107,7 @@ async function addIntro(text: string) {
   const items: string[] = JSON.parse(`[${m[1].trim().replace(/,\s*$/, "")}]`);
   items.push(text.trim());
   const out = !items.length ? "export const intro: string[] = [];" : `export const intro: string[] = [\n${items.map((t) => `  ${JSON.stringify(t)},`).join("\n")}\n];`;
-  await writeFile(path.join(root, file), src.replace(m[0], () => out));
+  await save(file, src.replace(m[0], () => out));
   return { ok: true, file };
 }
 
@@ -107,6 +129,7 @@ export async function POST(req: Request) {
   if (process.env.NODE_ENV === "production") return new Response("Not found", { status: 404 });
   const body = await req.json().catch(() => ({}));
   try {
+    if (body.undo) return Response.json(await undo());
     if (body.publish) return Response.json(await publish(body.message));
     if (typeof body.insertAfter === "string" && typeof body.new === "string") return Response.json(await insertAfter(body.insertAfter, body.new));
     if (typeof body.remove === "string") return Response.json(await remove(body.remove));
