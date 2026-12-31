@@ -58,7 +58,6 @@ export const projects: Project[] = [
     stack: ["Next.js", "React", "TypeScript", "Vercel Functions", "SEC EDGAR", "Yahoo Finance"],
     bullets: [
       "A finance terminal in the browser with global sovereign debt, Brazilian debt and mutual funds",
-      "Government bond yields and spreads for over 100 countries, charted like stocks",
       "Debt, deficits, credit ratings and repayment schedules side by side for each government",
       "Search about 11,000 US mutual funds and ETFs and see which of them own a stock",
     ],
@@ -127,7 +126,7 @@ export const skills = [
 // One line each. The long bullets above stay as source material for the full /current page.
 export const taglines: Record<string, string> = {
   Chalk: "An assistant that sees your screen and draws the answer right on it",
-  Tenor: "A finance terminal for government debt and mutual funds",
+  Tenor: "Cloned Godel Terminal (similar to Bloomberg Terminal)",
   Understudy: "Built a fully autonomous job applier that requires no human input.",
   "Claude clone": "A 1-1 clone of Claude, including landing pages, the Claude Chat, etc, chat feature is fully functional",
   Deck: "Runs multiple Claude Code sessions in the terminal, in parallel",
