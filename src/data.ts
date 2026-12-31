@@ -37,22 +37,30 @@ export const projects: Project[] = [
     ],
   },
   {
-    name: "Tarrow",
-    url: "https://tarrow.vercel.app",
-    urlLabel: "tarrow.vercel.app",
-    demoHeight: 560,
-    demos: [
-      // The real app, signed out: visitors land straight in the chat, and only
-      // sending a message asks them to sign in. Checked it sets no
-      // X-Frame-Options or frame-ancestors, so it renders in the embed.
-      { label: "Try Tarrow", url: "https://tarrow.vercel.app" },
-    ],
-    stack: ["Next.js 16", "React 19", "TypeScript", "Neon", "OpenRouter", "Groq", "Capacitor", "Stripe", "StoreKit 2", "Whisper", "Tailwind CSS"],
+    name: "Chalk",
+    url: "https://chalk-for-windows.vercel.app",
+    urlLabel: "chalk-for-windows.vercel.app",
+    github: "https://github.com/Keugene11/chalk-app",
+    stack: ["Electron", "JavaScript", "C#", "Windows UI Automation", "Claude Code CLI"],
     bullets: [
-      "AI personal assistant that starts by interviewing you about your goals, then works toward them with you",
-      "Starts with an onboarding experience where the user answers questions like their values, what they hope to accomplish in the next 6 months, year, 5 years, etc",
-      "Partly inspired by products like Muse and Instinct after I was disappointed about how little context they had about my life",
-      "UI inspired by Claude Code in the terminal",
+      "Desktop assistant for Windows and Mac that sees your screen and draws the answer on it",
+      "Circles the button you're looking for and moves to the next step when you click it",
+      "Can click and type for you, run agents in the background, and take notes on calls",
+      "Runs on your own Claude plan instead of an API key",
+    ],
+  },
+  {
+    name: "Tenor",
+    url: "https://godel-lab.vercel.app",
+    urlLabel: "godel-lab.vercel.app",
+    demoHeight: 560,
+    demos: [{ label: "World bonds", url: "https://godel-lab.vercel.app/?w=WB" }],
+    stack: ["Next.js", "React", "TypeScript", "Vercel Functions", "SEC EDGAR", "Yahoo Finance"],
+    bullets: [
+      "A finance terminal in the browser with global sovereign debt, Brazilian debt and mutual funds",
+      "Government bond yields and spreads for over 100 countries, charted like stocks",
+      "Debt, deficits, credit ratings and repayment schedules side by side for each government",
+      "Search about 11,000 US mutual funds and ETFs and see which of them own a stock",
     ],
   },
   {
@@ -77,48 +85,6 @@ export const projects: Project[] = [
     bullets: [
       "My own Claude and Claude Code in one web app, running on my Claude plan instead of an API key",
       "Was really impressed with how premium Claude felt, animations, colors, etc, so reverse engineered it and built it into a skill that can make any vibe coded project feel exactly like Claude",
-    ],
-  },
-  {
-    name: "FounderTube",
-    url: "https://foundertube-hazel.vercel.app",
-    urlLabel: "foundertube-hazel.vercel.app",
-    github: "https://github.com/Keugene11/foundertube",
-    demoHeight: 560,
-    demos: [{ label: "Watch", url: "https://foundertube-hazel.vercel.app" }],
-    stack: ["Python", "DuckDB", "Hugging Face", "Claude", "bge embeddings", "YouTube Data API", "Vanilla JS"],
-    bullets: [
-      "YouTube without the algorithm, inspired by Andrej Karpathy's HackerTube: only videos that real people recommended on Hacker News",
-      "Scans Hugging Face's copy of Hacker News that has over 257,000 comments with YouTube links, gives a score based on how many people talked about the video",
-      "Offers 10 different feeds focusing on topics such as interviews, new founders, interesting stuff, etc, so you can find what you want",
-      "Thought HackerTube was too technical so wanted to make something that would recommend videos I like. Also dissatisfied with the default AI recommendations from YouTube",
-    ],
-  },
-  {
-    name: "Watcher",
-    url: "https://watcher-rose.vercel.app",
-    urlLabel: "watcher-rose.vercel.app",
-    github: "https://github.com/Keugene11/watcher",
-    demoHeight: 520,
-    stack: ["Python", "SQLite", "Claude API", "PyInstaller", "Next.js 16", "Neon", "Stripe", "Playwright"],
-    bullets: [
-      "AI coach that watches your screen all day and tells you how to be more productive",
-      "Starts automatically on bootup",
-      "Notes times when you're AFK (at least 120s with no input), and automatically excludes it from screen time totals",
-      "Because it automatically takes screenshots, if there's ever something important on your screen you forget like during a call, you can look through the screenshots and find it",
-    ],
-  },
-  {
-    name: "Paper Alpha",
-    url: "https://paper-alpha-ten.vercel.app",
-    urlLabel: "paper-alpha-ten.vercel.app",
-    github: "https://github.com/Keugene11/paper-alpha",
-    demoHeight: 560,
-    demos: [{ label: "See the funds", url: "https://paper-alpha-ten.vercel.app" }],
-    stack: ["Next.js 16", "React 19", "TypeScript", "Claude Code", "Yahoo Finance", "SEC EDGAR"],
-    bullets: [
-      "Mixture of traditional strategies (momentum), a Situational Awareness clone (lags 45 days due to 13F delay), fully autonomous funds, and more",
-      "Other strategies include greedy call option funds on top AI stocks like ANT, SK Hynix, SHAZ, SNDK, etc, day trading strategies copied from successful traders such as Kullamagi, and other strategies I let Claude choose",
     ],
   },
   {
@@ -160,13 +126,11 @@ export const skills = [
 
 // One line each. The long bullets above stay as source material for the full /current page.
 export const taglines: Record<string, string> = {
+  Chalk: "An assistant that sees your screen and draws the answer right on it",
+  Tenor: "A finance terminal for government debt and mutual funds",
   Understudy: "Built a fully autonomous job applier that requires no human input.",
-  Tarrow: "An AI assistant that interviews you about your goals and gives you life advice to help you reach your goals",
   "Claude clone": "A 1-1 clone of Claude, including landing pages, the Claude Chat, etc, chat feature is fully functional",
   Deck: "Runs multiple Claude Code sessions in the terminal, in parallel",
-  FounderTube: "YouTube clone focused on startup and founder content, heavily inspired by Andrej Karpathy's HackerTube",
   Bookshelf: "An ebook library that automatically saves the page of books I read",
-  "Paper Alpha": "Sixteen paper stock funds representing various strategies and given $100,000 to trade",
   "AI Buildout Watchlist": "Live stock prices of top AI stocks listed in Situational Awareness",
-  Watcher: "Watches your screen 24/7 by taking screenshots every 30s and noting which application you're on every 3s, and lets AI analyze it, give detailed screen time information, etc.",
 };

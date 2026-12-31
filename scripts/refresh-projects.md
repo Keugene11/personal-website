@@ -8,7 +8,7 @@ Where things live:
 Steps:
 1. For every folder in `C:\Users\Daniel\Projects\` with a git repo, list commits since lastRun (`git -C <dir> log --since=<lastRun> --format=%s`). Skip folders with none.
 2. For projects already on the site: read the commit subjects (and the README if a lot changed). Update bullets, stack, tagline or URL only where they're now wrong or missing something big (a new headline feature, a pricing/launch change, a new URL). Re-check each listed URL still returns 200 and, if it's in DEMOS, can still be framed.
-3. New project candidates: only add one if ALL hold: it's deployed at a public URL that returns 200, it has a real feature set (not a scaffold or a one-day experiment), and it would impress a hiring manager or investor. Prefer a live embed in DEMOS. Never re-add projects he removed (Wingmate, Prox / Manual Support Agent), anything password-gated, or projects whose only content is his personal data. Cap: 2 additions per run. Put them after Deck, before Watcher, ordered by how impressive they are.
+3. New project candidates: only add one if ALL hold: it's deployed at a public URL that returns 200, it has a real feature set (not a scaffold or a one-day experiment), and it would impress a hiring manager or investor. Prefer a live embed in DEMOS. Never re-add projects he removed (Wingmate, Prox / Manual Support Agent, Tarrow, Watcher, Paper Alpha, FounderTube). Godel Lab (repo godel-lab) is listed as "Tenor": keep that name, anything password-gated, or projects whose only content is his personal data. Cap: 2 additions per run. Put them after Deck, ordered by how impressive they are.
 4. Use parallel subagents (model sonnet, at most 3) only if more than 4 projects changed; otherwise do it yourself.
 
 Truth rules (hard):

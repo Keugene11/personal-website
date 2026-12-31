@@ -12,17 +12,13 @@ import Editor, { addIntro, useEditMode } from "./Editor";
 
 const SHOT: Record<string, string> = {
   Understudy: "/shots/understudy.jpg",
-  Tarrow: "/shots/tarrow.jpg",
   Deck: "/shots/deck.jpg",
+  Chalk: "/shots/chalk.jpg",
+  Tenor: "/shots/tenor.jpg",
   "Claude clone": "/shots/claude-clone.jpg",
-  FounderTube: "/shots/foundertube.jpg",
-  Watcher: "/shots/watcher-poster.jpg",
-  "Paper Alpha": "/shots/paperalpha.jpg",
   "AI Buildout Watchlist": "/shots/watchlist.jpg",
   Bookshelf: "/shots/bookshelf.jpg",
 };
-// These projects' first bullet just restates the tagline, so it's skipped.
-const KEEP_FIRST = new Set(["Paper Alpha"]);
 
 // "Desktop site" on phones (his call, 21 Dec 2026): a phone can't pinch-zoom out past the page width, so this lays the
 // whole page out at desktop width (like the browser's "request desktop site"); pinch in from there. Remembered per device.
@@ -120,7 +116,7 @@ function Proj({ p, index }: { p: Project; index: number }) {
   const more = moreOpen || editing; // edit mode shows every bullet
   useAutoBoot(p.name, index);
   const box = useRef<HTMLDivElement>(null);
-  const bullets = KEEP_FIRST.has(p.name) ? p.bullets : p.bullets.slice(1);
+  const bullets = p.bullets.slice(1);
   const [fact, ...rest] = bullets;
   const hasDemo = Boolean(DEMOS[p.name]?.length);
   const local = Boolean(DEMOS[p.name]?.[0] && !DEMOS[p.name][0].url);

@@ -33,6 +33,7 @@ export const DEMOS: Record<string, DemoView[]> = {
     { label: "Sign up", url: light("https://tarrow.vercel.app/signup") },
   ],
   Deck: [{ label: "Deck", deck: true }],
+  Tenor: [{ label: "World bonds", url: "https://godel-lab.vercel.app/?w=WB" }],
   Bookshelf: [{ label: "My shelf", url: light("https://bookshelf-demo-ten.vercel.app") }],
   FounderTube: [{ label: "Watch", url: dark("https://foundertube-hazel.vercel.app") }],
   "Paper Alpha": [{ label: "Funds", url: dark("https://paper-alpha-ten.vercel.app") }],
