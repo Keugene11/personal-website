@@ -44,9 +44,9 @@ export const projects: Project[] = [
     stack: ["Electron", "JavaScript", "C#", "Windows UI Automation", "Claude Code CLI"],
     bullets: [
       "Desktop assistant for Windows and Mac that sees your screen and draws the answer on it",
-      "Circles the button you're looking for and moves to the next step when you click it",
-      "Can click and type for you, run agents in the background, and take notes on calls",
-      "Runs on your own Claude plan instead of an API key",
+      "Press CTRL + Shift + D to instantly open or close Chalk, making it more efficient to ask Claude questions instead of opening a new Chrome tab",
+      "Can see your screen",
+      "Reversed engineered Claude's font, animations, colors, design, etc, to give it a perfect Claude feel",
     ],
   },
   {
@@ -125,7 +125,7 @@ export const skills = [
 
 // One line each. The long bullets above stay as source material for the full /current page.
 export const taglines: Record<string, string> = {
-  Chalk: "An assistant that sees your screen and draws the answer right on it",
+  Chalk: "Claude chat except on a floating window, making it extremely efficient to chat with Claude. Opens with a simple hotkey",
   Tenor: "Cloned Godel Terminal (similar to Bloomberg Terminal)",
   Understudy: "Built a fully autonomous job applier that requires no human input.",
   "Claude clone": "A 1-1 clone of Claude, including landing pages, the Claude Chat, etc, chat feature is fully functional",
