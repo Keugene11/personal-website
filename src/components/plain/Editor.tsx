@@ -6,7 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
  * Inline text editing, only on the local dev server (never shipped to visitors).
  * Click "Edit text" (or open /?edit=1, or press Ctrl+E), click any text, type:
  *  - Enter saves. On a bullet or paragraph, Enter also opens a new line below it.
- *  - Clearing a box keeps it there; leaving it empty puts the old text back. Esc cancels.
+ *  - An empty box stays open when you click away or switch tabs. Esc closes it (the old text comes back).
  *  - To delete a bullet or paragraph, press Backspace again once it's empty. Undo brings it back.
  * Edits are written into src/data.ts (or Plain.tsx). Publish commits and pushes, which redeploys.
  */
@@ -54,7 +54,10 @@ function placeCaret(el: HTMLElement, at?: { x: number; y: number }) {
   else { sel?.selectAllChildren(el); sel?.collapseToEnd(); }
 }
 
-type Finish = (text: string | null, viaEnter: boolean, remove: boolean) => void;
+// Boxes being edited, so that leaving edit mode can close them.
+const open = new Set<() => void>();
+
+type Finish = (text: string | null, viaEnter: boolean, remove: boolean, el: HTMLElement) => void;
 
 // Makes el editable; calls finish(text | null) when you're done (null = cancelled).
 // canRemove: Backspace/Delete on the already empty box asks to delete it.
@@ -70,6 +73,7 @@ function editIn(el: HTMLElement, finish: Finish, { at, canRemove = false }: { at
   const onInput = () => el.classList.toggle("ed-empty", empty());
   let enter = false;
   const end = (keep: boolean, remove = false) => {
+    open.delete(close);
     el.removeEventListener("blur", onBlur);
     el.removeEventListener("keydown", onKey);
     el.removeEventListener("input", onInput);
@@ -80,9 +84,17 @@ function editIn(el: HTMLElement, finish: Finish, { at, canRemove = false }: { at
       node.data = (text && text !== clean(before) ? text : before) ?? "";
       el.replaceChildren(node);
     }
-    finish(text, enter, remove);
+    finish(text, enter, remove, el);
   };
-  const onBlur = () => end(true);
+  const onBlur = () => {
+    // Switching tab or window: the box still has the cursor when you come back, so leave it as it is.
+    if (document.activeElement === el) return;
+    // Never close an empty box just because you clicked somewhere else.
+    if (empty()) { el.classList.add("ed-empty"); return; }
+    end(true);
+  };
+  const close = () => end(!empty());
+  open.add(close);
   const onKey = (k: KeyboardEvent) => {
     if (k.key === "Enter" && !k.shiftKey) { k.preventDefault(); enter = true; end(true); }
     if (k.key === "Escape") { k.preventDefault(); end(false); }
@@ -94,39 +106,53 @@ function editIn(el: HTMLElement, finish: Finish, { at, canRemove = false }: { at
   el.addEventListener("input", onInput);
 }
 
-// A temporary empty line after `after` (same kind of element). Typing in it adds a new list item.
+// An empty box placed after `after`. It stays until you type in it, or close it (Esc, Enter or Backspace).
+function emptyLine(after: Element, tag: "li" | "p", className: string, placeholder: string, finish: Finish) {
+  const next = after.nextElementSibling as HTMLElement | null;
+  if (next?.classList.contains("ed-new")) { next.focus(); return; } // already open
+  const line = document.createElement(tag);
+  line.className = `${className} ed-new`;
+  line.dataset.placeholder = placeholder;
+  after.after(line);
+  editIn(line, finish, { canRemove: true });
+}
+
+// The saved copy of a new line, once the page has reloaded it (gives up after 3s).
+async function rendered(line: HTMLElement, text: string) {
+  const bare = (s: string | null) => clean(s).replace(/\.$/, "");
+  for (let i = 0; i < 30; i++) {
+    const found = [...document.querySelectorAll<HTMLElement>(LIST)].find((e) => e !== line && !e.classList.contains("ed-new") && bare(e.textContent) === bare(text));
+    if (found) return found;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+}
+
+// Saves what was typed in a new line, keeping it on screen until the real one has taken its place.
+async function saveLine(line: HTMLElement, text: string, body: object) {
+  note("Saving…");
+  const r = await post(body).catch((e) => ({ ok: false, error: String(e) }));
+  if (!r.ok) { line.remove(); note(r.error); return; }
+  bump();
+  note(`Added to ${r.file}`);
+  const added = await rendered(line, text);
+  line.remove();
+  return added;
+}
+
+// A new list item under `after`. Typing in it adds it to the list.
 function newLineAfter(after: HTMLElement, anchorText: string) {
   const isLi = after.tagName === "LI";
-  const line = document.createElement(isLi ? "li" : "p");
-  line.className = `ed-new ${isLi ? "" : after.className}`;
-  line.dataset.placeholder = "New line… (Enter to save, Esc to cancel)";
-  after.after(line);
-  editIn(line, async (text, viaEnter) => {
-    line.remove();
-    if (!text) return;
-    note("Saving…");
-    const r = await post({ insertAfter: anchorText, new: text }).catch((e) => ({ ok: false, error: String(e) }));
-    if (r.ok) { bump(); note(`Added to ${r.file}`); } else note(r.error);
-    // Enter again keeps going: open another line after the one just added, once it has rendered.
-    if (r.ok && viaEnter) {
-      setTimeout(() => {
-        const added = [...document.querySelectorAll<HTMLElement>(LIST)].find((e) => clean(e.textContent).replace(/\.$/, "") === text.replace(/\.$/, ""));
-        if (added) newLineAfter(added, text);
-      }, 700);
-    }
+  emptyLine(after, isLi ? "li" : "p", isLi ? "" : after.className, "New line… (Enter to save, Esc to cancel)", async (text, viaEnter, _remove, line) => {
+    if (!text) { line.remove(); return; }
+    const added = await saveLine(line, text, { insertAfter: anchorText, new: text });
+    if (added && viaEnter) newLineAfter(added, text); // Enter again keeps going
   });
 }
 
 export function addIntro(after: HTMLElement) {
-  const line = document.createElement("p");
-  line.className = "intro ed-new";
-  line.dataset.placeholder = "Write a paragraph… (Enter to save)";
-  after.after(line);
-  editIn(line, async (text) => {
-    line.remove();
-    if (!text) return;
-    const r = await post({ addIntro: text }).catch((e) => ({ ok: false, error: String(e) }));
-    if (r.ok) { bump(); note(`Added to ${r.file}`); } else note(r.error);
+  emptyLine(after, "p", "intro", "Write a paragraph… (Enter to save)", async (text, _enter, _remove, line) => {
+    if (!text) { line.remove(); return; }
+    await saveLine(line, text, { addIntro: text });
   });
 }
 
@@ -174,7 +200,10 @@ export default function Editor() {
       }, { at: { x: e.clientX, y: e.clientY }, canRemove: isList });
     };
     document.addEventListener("click", click, true);
-    return () => document.removeEventListener("click", click, true);
+    return () => {
+      document.removeEventListener("click", click, true);
+      open.forEach((close) => close()); // Done / Ctrl+E
+    };
   }, [on]);
 
   const undo = async () => {
