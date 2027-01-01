@@ -33,6 +33,8 @@ export const DEMOS: Record<string, DemoView[]> = {
     { label: "Sign up", url: light("https://tarrow.vercel.app/signup") },
   ],
   Deck: [{ label: "Deck", deck: true }],
+  // Chalk's site is a practice PC with the real panel on it. Its vercel.json frame-ancestors names this site.
+  Chalk: [{ label: "Chalk", url: "https://chalk-for-windows.vercel.app" }],
   Tenor: [{ label: "World bonds", url: "https://godel-lab.vercel.app/?w=WB" }],
   Bookshelf: [{ label: "My shelf", url: light("https://bookshelf-demo-ten.vercel.app") }],
   FounderTube: [{ label: "Watch", url: dark("https://foundertube-hazel.vercel.app") }],
